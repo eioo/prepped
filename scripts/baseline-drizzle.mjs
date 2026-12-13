@@ -1,4 +1,4 @@
-import Database from "better-sqlite3";
+import { Database } from "bun:sqlite";
 import { existsSync } from "fs";
 import { join } from "path";
 import {
@@ -18,7 +18,7 @@ if (!existsSync(dbPath)) {
 const entries = readMigrationEntries(rootDir);
 
 const db = new Database(dbPath);
-db.pragma("foreign_keys = ON");
+db.run("PRAGMA foreign_keys = ON");
 
 try {
   const existingCount = migrationRecordCount(db);
@@ -36,7 +36,7 @@ try {
   stampLegacyMigrations(db, rootDir, count);
   console.log(`Drizzle baseline complete: stamped ${count} migration(s) in ${dbPath}`);
   if (count < entries.length) {
-    console.log(`Run npm run db:migrate to apply ${entries.length - count} remaining migration(s).`);
+    console.log(`Run bun run db:migrate to apply ${entries.length - count} remaining migration(s).`);
   }
 } finally {
   db.close();

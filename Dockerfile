@@ -1,16 +1,12 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:22.23.4-slim AS deps
+FROM oven/bun:1.4.3 AS deps
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 make g++ && \
-    rm -rf /var/lib/apt/lists/*
-
-COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm \
-    npm ci --no-audit --no-fund
+COPY package.json bun.lock bunfig.toml ./
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile
 
 FROM deps AS build
 
@@ -28,17 +24,21 @@ ENV MEASUREMENT_SYSTEM=$MEASUREMENT_SYSTEM
 ENV PUBLIC_DATE_LOCALE=$PUBLIC_DATE_LOCALE
 
 COPY . .
-RUN npm run build
+RUN bun run build
 
-FROM deps AS pruned-deps
-RUN --mount=type=cache,target=/root/.npm \
-    npm prune --omit=dev --no-audit --no-fund
-
-FROM node:22.23.4-slim AS runtime
+FROM oven/bun:1.4.3 AS prod-deps
 
 WORKDIR /app
 
-COPY --link --from=pruned-deps /app/node_modules ./node_modules
+COPY package.json bun.lock bunfig.toml ./
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile --production
+
+FROM oven/bun:1.4.3-slim AS runtime
+
+WORKDIR /app
+
+COPY --link --from=prod-deps /app/node_modules ./node_modules
 COPY --link package.json ./
 COPY --link docker-entrypoint.sh ./
 COPY --link scripts/migrate-runtime.mjs scripts/migration-support.mjs ./scripts/
@@ -55,6 +55,6 @@ ENV NODE_ENV=production
 EXPOSE 4321
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||4321)+'/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+  CMD ["bun", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||4321)+'/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
 
 CMD ["./docker-entrypoint.sh"]

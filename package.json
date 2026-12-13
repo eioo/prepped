@@ -2,25 +2,26 @@
   "name": "prepped",
   "type": "module",
   "version": "0.0.1",
+  "packageManager": "bun@1.4.3",
   "engines": {
-    "node": ">=22.12 <27"
+    "bun": ">=1.4.3"
   },
   "scripts": {
-    "dev": "portless prepped npm run watch",
+    "dev": "portless prepped bun run watch",
     "watch": "NODE_ENV=development astro dev --host 127.0.0.1",
-    "dev:clean": "rm -rf node_modules/.vite && portless prepped npm run watch -- --force",
+    "dev:clean": "rm -rf node_modules/.vite && portless prepped bun run watch -- --force",
     "build": "astro build",
-    "db:baseline": "node scripts/baseline-drizzle.mjs",
+    "db:baseline": "bun scripts/baseline-drizzle.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
-    "check": "npm run check:types && npm run check:client-boundaries",
+    "check": "bun run check:types && bun run check:client-boundaries",
     "check:types": "astro check",
-    "check:client-boundaries": "node scripts/check-client-boundaries.mjs",
-    "test": "tsx --test test/*.test.ts",
+    "check:client-boundaries": "bun scripts/check-client-boundaries.mjs",
+    "test": "bun test --no-env-file test",
     "preview": "astro preview",
     "astro": "astro",
-    "seed": "npx tsx scripts/seed-test-user.ts"
+    "seed": "bun scripts/seed-test-user.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.104",
@@ -33,7 +34,6 @@
     "ai": "^6.0.270",
     "astro": "^7.2.8",
     "better-auth": "^1.7.25",
-    "better-sqlite3": "^12.11.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.2",
@@ -53,13 +53,12 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@tailwindcss/vite": "^4.3.3",
-    "@types/better-sqlite3": "^7.6.13",
+    "@types/bun": "^1.4.3",
     "@types/jsdom": "^30.0.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
     "drizzle-kit": "^0.31.10",
     "tailwindcss": "^4.3.3",
-    "tsx": "^4.23.12",
     "typescript": "^5.9.3"
   }
 }

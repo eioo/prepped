@@ -1,26 +1,25 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { expect, test } from "bun:test";
 import { runWithLocale } from "../src/lib/i18n-server";
 import { getDateLocale, getLocale, resolveLocale, t } from "../src/lib/i18n";
 
 test("resolves only supported locales", () => {
-  assert.equal(resolveLocale("fi"), "fi");
-  assert.equal(resolveLocale("fi-FI"), "fi");
-  assert.equal(resolveLocale("NL_nl"), "nl");
-  assert.equal(resolveLocale("de"), undefined);
-  assert.equal(resolveLocale(""), undefined);
-  assert.equal(resolveLocale(null), undefined);
+  expect(resolveLocale("fi")).toBe("fi");
+  expect(resolveLocale("fi-FI")).toBe("fi");
+  expect(resolveLocale("NL_nl")).toBe("nl");
+  expect(resolveLocale("de")).toBeUndefined();
+  expect(resolveLocale("")).toBeUndefined();
+  expect(resolveLocale(null)).toBeUndefined();
 });
 
 test("uses a locale scope for translations and dates", () => {
   runWithLocale("fi", () => {
-    assert.equal(getLocale(), "fi");
-    assert.equal(t("nav.home"), "Etusivu");
-    assert.equal(getDateLocale(), "fi-FI");
+    expect(getLocale()).toBe("fi");
+    expect(t("nav.home")).toBe("Etusivu");
+    expect(getDateLocale()).toBe("fi-FI");
   });
 
-  assert.equal(getLocale(), "en");
-  assert.equal(t("nav.home"), "Home");
+  expect(getLocale()).toBe("en");
+  expect(t("nav.home")).toBe("Home");
 });
 
 test("keeps concurrent locale scopes isolated across async work", async () => {
@@ -35,5 +34,5 @@ test("keeps concurrent locale scopes isolated across async work", async () => {
     }),
   ]);
 
-  assert.deepEqual(translations, ["Reseptit", "Recepten"]);
+  expect(translations).toEqual(["Reseptit", "Recepten"]);
 });

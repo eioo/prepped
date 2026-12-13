@@ -1,10 +1,10 @@
-import Database from "better-sqlite3";
+import { Database } from "bun:sqlite";
 import { join } from "path";
 import { randomBytes, scryptSync } from "crypto";
 
 const dbPath = join(process.cwd(), "data", "prepped.db");
 const sqlite = new Database(dbPath);
-sqlite.pragma("foreign_keys = ON");
+sqlite.run("PRAGMA foreign_keys = ON");
 
 // Generate ID like Better Auth does
 function generateId() {

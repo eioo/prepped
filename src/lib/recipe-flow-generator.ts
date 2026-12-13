@@ -4,10 +4,12 @@ import { RECIPE_FLOW_PROMPT, recipeFlowInput } from "./recipe-flow-prompt";
 
 export class RecipeFlowGenerationError extends Error {}
 
+type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+
 interface GenerationOptions {
   apiKey: string;
   baseUrl: string;
-  fetch?: typeof fetch;
+  fetch?: FetchLike;
 }
 
 export async function generateRecipeFlow(recipe: FlowRecipe, options: GenerationOptions) {

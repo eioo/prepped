@@ -8,12 +8,13 @@ export const POST: APIRoute = async ({ locals }) => {
     return json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const result = db.update(notifications)
+  const dismissed = db.update(notifications)
     .set({ readAt: sql`unixepoch()` })
     .where(and(eq(notifications.recipientId, locals.user.id), isNull(notifications.readAt)))
-    .run();
+    .returning({ id: notifications.id })
+    .all();
 
-  return json({ ok: true, dismissed: result.changes });
+  return json({ ok: true, dismissed: dismissed.length });
 };
 
 function json(data: unknown, init?: ResponseInit) {

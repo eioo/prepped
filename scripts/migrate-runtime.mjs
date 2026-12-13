@@ -1,8 +1,8 @@
-import Database from "better-sqlite3";
+import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { drizzle } from "drizzle-orm/better-sqlite3";
-import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import {
   legacyBaselineCount,
   migrationRecordCount,
@@ -15,7 +15,7 @@ const migrationsFolder = join(rootDir, "drizzle");
 mkdirSync(dirname(dbPath), { recursive: true });
 
 const sqlite = new Database(dbPath);
-sqlite.pragma("journal_mode = WAL");
+sqlite.run("PRAGMA journal_mode = WAL");
 
 try {
   if (migrationRecordCount(sqlite) === 0) {

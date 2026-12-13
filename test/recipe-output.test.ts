@@ -1,5 +1,4 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { expect, test } from "bun:test";
 import { z } from "zod";
 import { normalizeRecipeOutput, recipeOutputSchema } from "../src/lib/recipe-output";
 
@@ -8,8 +7,8 @@ type JsonObjectSchema = {
   required: string[];
 };
 
-function assertAllPropertiesRequired(schema: JsonObjectSchema) {
-  assert.deepEqual(new Set(schema.required), new Set(Object.keys(schema.properties)));
+function expectAllPropertiesRequired(schema: JsonObjectSchema) {
+  expect([...schema.required].sort()).toEqual(Object.keys(schema.properties).sort());
 }
 
 test("recipe AI schema requires every structured output property", () => {
@@ -20,9 +19,9 @@ test("recipe AI schema requires every structured output property", () => {
     };
   };
 
-  assertAllPropertiesRequired(schema);
-  assertAllPropertiesRequired(schema.properties.ingredients.items);
-  assertAllPropertiesRequired(schema.properties.steps.items);
+  expectAllPropertiesRequired(schema);
+  expectAllPropertiesRequired(schema.properties.ingredients.items);
+  expectAllPropertiesRequired(schema.properties.steps.items);
 });
 
 test("describes extracted time fields in minutes", () => {
@@ -41,10 +40,10 @@ test("describes extracted time fields in minutes", () => {
   };
 
   const stepDuration = schema.properties.steps.items.properties.duration.description ?? "";
-  assert.match(stepDuration, /minutes/i);
-  assert.match(stepDuration, /upper bound/i);
-  assert.match(schema.properties.prepTime.description ?? "", /minutes/i);
-  assert.match(schema.properties.cookTime.description ?? "", /minutes/i);
+  expect(stepDuration).toMatch(/minutes/i);
+  expect(stepDuration).toMatch(/upper bound/i);
+  expect(schema.properties.prepTime.description ?? "").toMatch(/minutes/i);
+  expect(schema.properties.cookTime.description ?? "").toMatch(/minutes/i);
 });
 
 test("normalizes nullable AI values to application optionals", () => {
@@ -63,7 +62,7 @@ test("normalizes nullable AI values to application optionals", () => {
     collections: null,
   });
 
-  assert.deepEqual(normalizeRecipeOutput(output), {
+  expect(normalizeRecipeOutput(output)).toEqual({
     title: "Lasagne Wraps",
     description: undefined,
     ingredients: [{ amount: "", unit: "", name: "wrap", group: undefined }],

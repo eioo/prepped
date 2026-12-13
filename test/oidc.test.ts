@@ -1,7 +1,6 @@
-import assert from "node:assert/strict";
+import { afterAll, expect, test } from "bun:test";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import test from "node:test";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 
 const { privateKey, publicKey } = await generateKeyPair("RS256");
@@ -31,19 +30,19 @@ const sign = (claims: Record<string, unknown>, audience = "recipes") =>
     .setExpirationTime("2m")
     .sign(privateKey);
 
-test.after(() => server.close());
+afterAll(() => server.close());
 
 test("logging out sends the browser to the provider with the ID token", async () => {
   const url = new URL((await providerLogoutUrl("token", "https://recipes.example/"))!);
-  assert.equal(url.origin + url.pathname, `${issuer}/end`);
-  assert.equal(url.searchParams.get("id_token_hint"), "token");
-  assert.equal(url.searchParams.get("post_logout_redirect_uri"), "https://recipes.example/");
+  expect(url.origin + url.pathname).toBe(`${issuer}/end`);
+  expect(url.searchParams.get("id_token_hint")).toBe("token");
+  expect(url.searchParams.get("post_logout_redirect_uri")).toBe("https://recipes.example/");
 });
 
 test("only a signed logout token for this app names a user to log out", async () => {
-  assert.equal(await readLogoutToken(await sign({ events: logoutEvent })), "user-1");
-  assert.equal(await readLogoutToken(await sign({ events: logoutEvent }, "other-app")), null);
-  assert.equal(await readLogoutToken(await sign({})), null);
-  assert.equal(await readLogoutToken(await sign({ events: logoutEvent, nonce: "n" })), null);
-  assert.equal(await readLogoutToken("not-a-token"), null);
+  expect(await readLogoutToken(await sign({ events: logoutEvent }))).toBe("user-1");
+  expect(await readLogoutToken(await sign({ events: logoutEvent }, "other-app"))).toBeNull();
+  expect(await readLogoutToken(await sign({}))).toBeNull();
+  expect(await readLogoutToken(await sign({ events: logoutEvent, nonce: "n" }))).toBeNull();
+  expect(await readLogoutToken("not-a-token")).toBeNull();
 });

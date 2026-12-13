@@ -199,4 +199,9 @@ bun run dev:clean
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
+
+This project is a fork of [marijnbent/prepped](https://github.com/marijnbent/prepped),
+which is MIT licensed. Portions of the code are copyright Marijn Bent; the fork's
+modifications are copyright eioo. The upstream repository does not ship a license
+file, but its README states MIT, and this project is distributed on the same terms.

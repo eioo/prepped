@@ -92,7 +92,11 @@ function fetchWithTimeout(input: string, init: RequestInit, timeoutMs = SCRAPE_F
   });
 }
 
-function fetchPublicWithTimeout(input: string, init: RequestInit, timeoutMs = SCRAPE_FETCH_TIMEOUT_MS) {
+function fetchPublicWithTimeout(
+  input: string,
+  init: RequestInit,
+  timeoutMs = SCRAPE_FETCH_TIMEOUT_MS,
+) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -190,7 +194,7 @@ async function scrapeTikTok(url: string): Promise<ScrapeResult> {
 
   let data: TikTokOEmbedResponse;
   try {
-    data = await response.json() as TikTokOEmbedResponse;
+    data = (await response.json()) as TikTokOEmbedResponse;
   } catch {
     throw new ScrapeError("TikTok oEmbed returned invalid JSON", "SCRAPE_PARSE_FAILED");
   }
@@ -347,7 +351,7 @@ function extractStructuredRecipeContent(doc: Document): { title: string | null; 
 function extractVideoUrl(doc: Document, html: string): string | null {
   const youtubePatterns = [
     ...Array.from(doc.querySelectorAll('iframe[src*="youtube.com"], iframe[src*="youtu.be"]')).map(
-      (el) => el.getAttribute("src")
+      (el) => el.getAttribute("src"),
     ),
     ...Array.from(doc.querySelectorAll("[data-video-url], [data-src]"))
       .map((el) => el.getAttribute("data-video-url") || el.getAttribute("data-src"))
@@ -355,7 +359,7 @@ function extractVideoUrl(doc: Document, html: string): string | null {
   ];
 
   const ytMatch = html.match(
-    /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/
+    /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
   );
 
   if (youtubePatterns.length > 0 && youtubePatterns[0]) {
@@ -477,7 +481,11 @@ async function fetchDirectHtml(url: string): Promise<HtmlFetchResult> {
 }
 
 function getCloudflareToken(): string {
-  const token = (import.meta.env.CLOUDFLARE_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN || "").trim();
+  const token = (
+    import.meta.env.CLOUDFLARE_API_TOKEN ||
+    process.env.CLOUDFLARE_API_TOKEN ||
+    ""
+  ).trim();
   if (!token) {
     throw new ScrapeError(
       "Cloudflare Browser Run fallback is not configured (CLOUDFLARE_API_TOKEN missing).",
@@ -488,7 +496,11 @@ function getCloudflareToken(): string {
 }
 
 function getCloudflareAccountId(): string {
-  const accountId = (import.meta.env.CLOUDFLARE_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
+  const accountId = (
+    import.meta.env.CLOUDFLARE_ACCOUNT_ID ||
+    process.env.CLOUDFLARE_ACCOUNT_ID ||
+    ""
+  ).trim();
   if (!accountId) {
     throw new ScrapeError(
       "Cloudflare Browser Run fallback is not configured (CLOUDFLARE_ACCOUNT_ID missing).",
@@ -504,9 +516,7 @@ function cloudflareErrorMessage(payload: unknown): string {
   }
 
   const rawErrors = (payload as CloudflareApiEnvelope<unknown>).errors;
-  const errors: CloudflareApiError[] = Array.isArray(rawErrors)
-    ? rawErrors
-    : [];
+  const errors: CloudflareApiError[] = Array.isArray(rawErrors) ? rawErrors : [];
   const messages = errors
     .map((error) => {
       if (!error) return "";
@@ -583,14 +593,18 @@ async function requestCloudflareQuickAction<T>(
 
   let response: Response;
   try {
-    response = await fetchWithTimeout(apiUrl.toString(), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+    response = await fetchWithTimeout(
+      apiUrl.toString(),
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
       },
-      body: JSON.stringify(body),
-    }, timeoutMs);
+      timeoutMs,
+    );
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
       throw new ScrapeError("Timed out while rendering the page", "SCRAPE_FAILED");
@@ -632,11 +646,12 @@ function buildSupplementalContent(groups: CloudflareScrapeGroup[]): string {
   for (const group of groups) {
     const results = Array.isArray(group.results) ? group.results.slice(0, 4) : [];
     for (const result of results) {
-      const text = typeof result.text === "string" && result.text.trim()
-        ? result.text.trim()
-        : typeof result.html === "string" && result.html.trim()
-          ? stripHtmlToText(result.html)
-          : "";
+      const text =
+        typeof result.text === "string" && result.text.trim()
+          ? result.text.trim()
+          : typeof result.html === "string" && result.html.trim()
+            ? stripHtmlToText(result.html)
+            : "";
 
       if (!text) continue;
 
@@ -689,7 +704,8 @@ function buildSyntheticHtmlFromSupplemental(url: string, supplementalContent: st
 }
 
 async function fetchCloudflareHtml(url: string, mode: CloudflareMode): Promise<HtmlFetchResult> {
-  const timeoutMs = mode === "browser-advanced" ? BROWSER_RENDER_ADVANCED_TIMEOUT_MS : BROWSER_RENDER_TIMEOUT_MS;
+  const timeoutMs =
+    mode === "browser-advanced" ? BROWSER_RENDER_ADVANCED_TIMEOUT_MS : BROWSER_RENDER_TIMEOUT_MS;
   const body: Record<string, unknown> = {
     url,
     userAgent: DEFAULT_BROWSER_UA,

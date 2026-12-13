@@ -62,7 +62,10 @@ async function readResponseBufferWithLimit(response: Response): Promise<Buffer> 
     }
     chunks.push(value);
   }
-  return Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)), size);
+  return Buffer.concat(
+    chunks.map((chunk) => Buffer.from(chunk)),
+    size,
+  );
 }
 
 async function ensureValidImageBuffer(buffer: Buffer) {
@@ -74,7 +77,7 @@ async function ensureValidImageBuffer(buffer: Buffer) {
 
 async function saveProcessedBuffers(
   buffer: Buffer,
-  subdir: "recipes" | "cook-logs"
+  subdir: "recipes" | "cook-logs",
 ): Promise<{ full: string; thumb: string }> {
   await ensureValidImageBuffer(buffer);
   const id = randomUUID();
@@ -89,10 +92,7 @@ async function saveProcessedBuffers(
     .webp({ quality: 80 })
     .toFile(fullPath);
 
-  await sharp(buffer)
-    .resize(400, 400, { fit: "cover" })
-    .webp({ quality: 70 })
-    .toFile(thumbPath);
+  await sharp(buffer).resize(400, 400, { fit: "cover" }).webp({ quality: 70 }).toFile(thumbPath);
 
   return {
     full: `/${subdir}/${id}-full.webp`,
@@ -103,7 +103,7 @@ async function saveProcessedBuffers(
 export async function processAndSaveImageBuffer(
   buffer: Buffer,
   type: string,
-  subdir: "recipes" | "cook-logs"
+  subdir: "recipes" | "cook-logs",
 ): Promise<{ full: string; thumb: string }> {
   ensureValidImageType(type);
   ensureValidImageSize(buffer.length);
@@ -112,7 +112,7 @@ export async function processAndSaveImageBuffer(
 
 export async function processAndSaveImage(
   file: File,
-  subdir: "recipes" | "cook-logs"
+  subdir: "recipes" | "cook-logs",
 ): Promise<{ full: string; thumb: string }> {
   ensureValidImageType(file.type);
   ensureValidImageSize(file.size);
@@ -122,7 +122,7 @@ export async function processAndSaveImage(
 
 export async function downloadAndSaveImage(
   url: string,
-  subdir: "recipes" | "cook-logs"
+  subdir: "recipes" | "cook-logs",
 ): Promise<{ full: string; thumb: string }> {
   const response = await fetchWithTimeout(url, {
     headers: { "User-Agent": "Mozilla/5.0" },
@@ -139,7 +139,13 @@ export async function downloadAndSaveImage(
 export function getUploadPath(relativePath: string): string | null {
   const fullPath = resolve(UPLOADS_DIR, relativePath);
   const fromUploads = relative(UPLOADS_DIR, fullPath);
-  if (!fromUploads || fromUploads === ".." || fromUploads.startsWith(`..${sep}`) || isAbsolute(fromUploads)) return null;
+  if (
+    !fromUploads ||
+    fromUploads === ".." ||
+    fromUploads.startsWith(`..${sep}`) ||
+    isAbsolute(fromUploads)
+  )
+    return null;
   if (!existsSync(fullPath)) return null;
   return fullPath;
 }

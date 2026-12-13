@@ -23,14 +23,20 @@ function normalizeText(value: string) {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-export function applyDirkSecretIngredients<T extends SecretRecipeIngredient>(ingredients: T[], enabled: boolean) {
+export function applyDirkSecretIngredients<T extends SecretRecipeIngredient>(
+  ingredients: T[],
+  enabled: boolean,
+) {
   if (!enabled) {
     return ingredients;
   }
 
-  const hasLoveIngredient = ingredients.some((ingredient) =>
-    normalizeText(`${ingredient.amount} ${ingredient.unit} ${ingredient.name}`) ===
-      normalizeText(`${DIRK_SECRET_INGREDIENT.amount} ${DIRK_SECRET_INGREDIENT.unit} ${DIRK_SECRET_INGREDIENT.name}`)
+  const hasLoveIngredient = ingredients.some(
+    (ingredient) =>
+      normalizeText(`${ingredient.amount} ${ingredient.unit} ${ingredient.name}`) ===
+      normalizeText(
+        `${DIRK_SECRET_INGREDIENT.amount} ${DIRK_SECRET_INGREDIENT.unit} ${DIRK_SECRET_INGREDIENT.name}`,
+      ),
   );
 
   if (hasLoveIngredient) {
@@ -45,7 +51,9 @@ export function applyDirkSecretSteps<T extends SecretRecipeStep>(steps: T[], ena
     return steps;
   }
 
-  const hasSecretStep = steps.some((step) => normalizeText(step.instruction) === normalizeText(DIRK_SECRET_STEP_INSTRUCTION));
+  const hasSecretStep = steps.some(
+    (step) => normalizeText(step.instruction) === normalizeText(DIRK_SECRET_STEP_INSTRUCTION),
+  );
   if (hasSecretStep) {
     return steps;
   }

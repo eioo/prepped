@@ -11,7 +11,7 @@ export const recipeOutputSchema = z.object({
       unit: z.string(),
       name: z.string(),
       group: z.string().nullable(),
-    })
+    }),
   ),
   cookingSupplies: z.array(z.string()).nullable(),
   steps: z.array(
@@ -22,9 +22,9 @@ export const recipeOutputSchema = z.object({
         .number()
         .nullable()
         .describe(
-          "Total time for this step in minutes, never seconds. Use the upper bound of a range. Use null when the step has no explicit time."
+          "Total time for this step in minutes, never seconds. Use the upper bound of a range. Use null when the step has no explicit time.",
         ),
-    })
+    }),
   ),
   servings: z.number().nullable(),
   prepTime: z.number().nullable().describe("Total preparation time in minutes, never seconds."),

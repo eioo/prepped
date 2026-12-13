@@ -48,15 +48,19 @@ export function resolveLocale(value?: string | null): Locale | undefined {
 function localeFromDocument(): Locale | undefined {
   if (typeof document === "undefined") return undefined;
   if (cachedDocumentLocale) return cachedDocumentLocale;
-  cachedDocumentLocale = resolveLocale(document.documentElement.dataset.locale || document.documentElement.lang);
+  cachedDocumentLocale = resolveLocale(
+    document.documentElement.dataset.locale || document.documentElement.lang,
+  );
   return cachedDocumentLocale;
 }
 
 export function getLocale(): Locale {
-  return getLocaleResolver()?.()
-    ?? localeFromDocument()
-    ?? resolveLocale(import.meta.env?.PUBLIC_UI_LOCALE)
-    ?? "en";
+  return (
+    getLocaleResolver()?.() ??
+    localeFromDocument() ??
+    resolveLocale(import.meta.env?.PUBLIC_UI_LOCALE) ??
+    "en"
+  );
 }
 
 export function t(key: StringKey): string {

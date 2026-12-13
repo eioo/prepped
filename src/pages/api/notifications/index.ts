@@ -41,19 +41,21 @@ export const GET: APIRoute = async ({ locals }) => {
     .limit(20)
     .all();
 
-  const unread = db
-    .select({ count: count() })
-    .from(notifications)
-    .where(and(eq(notifications.recipientId, locals.user.id), isNull(notifications.readAt)))
-    .get()?.count ?? 0;
+  const unread =
+    db
+      .select({ count: count() })
+      .from(notifications)
+      .where(and(eq(notifications.recipientId, locals.user.id), isNull(notifications.readAt)))
+      .get()?.count ?? 0;
 
   return json({
     unread,
     notifications: rows.map((row) => ({
       ...row,
-      href: row.recipeOwnerId === locals.user!.id
-        ? `/recipes/${row.recipeSlug}#comment-${row.commentId}`
-        : `/users/${row.recipeOwnerId}/recipes/${row.recipeSlug}#comment-${row.commentId}`,
+      href:
+        row.recipeOwnerId === locals.user!.id
+          ? `/recipes/${row.recipeSlug}#comment-${row.commentId}`
+          : `/users/${row.recipeOwnerId}/recipes/${row.recipeSlug}#comment-${row.commentId}`,
     })),
   });
 };

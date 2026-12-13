@@ -9,19 +9,25 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   const accessKey = getUnsplashAccessKey();
   if (!accessKey) {
-    return new Response(JSON.stringify({ error: "Unsplash is not configured yet." }), { status: 503 });
+    return new Response(JSON.stringify({ error: "Unsplash is not configured yet." }), {
+      status: 503,
+    });
   }
 
-  const body = await request.json().catch(() => null) as { downloadLocation?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { downloadLocation?: unknown } | null;
   const downloadLocation = typeof body?.downloadLocation === "string" ? body.downloadLocation : "";
   if (!downloadLocation) {
-    return new Response(JSON.stringify({ error: "Download location is required." }), { status: 400 });
+    return new Response(JSON.stringify({ error: "Download location is required." }), {
+      status: 400,
+    });
   }
 
   try {
     const safeUrl = (await assertPublicHttpUrl(downloadLocation)).toString();
     if (!isUnsplashApiUrl(safeUrl)) {
-      return new Response(JSON.stringify({ error: "Invalid Unsplash download location." }), { status: 400 });
+      return new Response(JSON.stringify({ error: "Invalid Unsplash download location." }), {
+        status: 400,
+      });
     }
 
     const response = await fetchUnsplash(safeUrl, {
@@ -31,11 +37,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
     });
 
     if (!response.ok) {
-      const data = await response.json().catch(() => null) as { errors?: string[] } | null;
-      const upstreamMessage = data?.errors?.find((value) => typeof value === "string" && value.trim());
-      const message = response.status === 401
-        ? "Unsplash rejected the access key. Check UNSPLASH_ACCESS_KEY and restart the server."
-        : upstreamMessage || "Unsplash download tracking failed.";
+      const data = (await response.json().catch(() => null)) as { errors?: string[] } | null;
+      const upstreamMessage = data?.errors?.find(
+        (value) => typeof value === "string" && value.trim(),
+      );
+      const message =
+        response.status === 401
+          ? "Unsplash rejected the access key. Check UNSPLASH_ACCESS_KEY and restart the server."
+          : upstreamMessage || "Unsplash download tracking failed.";
 
       return new Response(JSON.stringify({ error: message }), { status: 502 });
     }
@@ -48,9 +57,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: error.message }), { status: 400 });
     }
 
-    const message = error instanceof DOMException && error.name === "AbortError"
-      ? "Unsplash download tracking timed out."
-      : "Unsplash download tracking failed.";
+    const message =
+      error instanceof DOMException && error.name === "AbortError"
+        ? "Unsplash download tracking timed out."
+        : "Unsplash download tracking failed.";
 
     return new Response(JSON.stringify({ error: message }), { status: 502 });
   }

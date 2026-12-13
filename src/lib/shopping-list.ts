@@ -1,4 +1,4 @@
-export interface RecipeShoppingListItem {
+interface RecipeShoppingListItem {
   type: "recipe";
   recipeId: number;
   servings: number;
@@ -74,7 +74,7 @@ function normalizeManualItem(raw: Record<string, unknown>): ManualShoppingListIt
   };
 }
 
-export function normalizeShoppingListItems(raw: unknown): ShoppingListItem[] {
+function normalizeShoppingListItems(raw: unknown): ShoppingListItem[] {
   if (!Array.isArray(raw)) {
     return [];
   }
@@ -95,7 +95,7 @@ export function normalizeShoppingListItems(raw: unknown): ShoppingListItem[] {
   });
 }
 
-export function normalizeOrganizedCategories(raw: unknown): OrganizedCategory[] | null {
+function normalizeOrganizedCategories(raw: unknown): OrganizedCategory[] | null {
   if (!Array.isArray(raw)) {
     return null;
   }
@@ -134,7 +134,7 @@ export function normalizeOrganizedCategories(raw: unknown): OrganizedCategory[] 
   return categories.length > 0 ? categories : null;
 }
 
-export function normalizeCheckedItems(raw: unknown): string[] {
+function normalizeCheckedItems(raw: unknown): string[] {
   if (!Array.isArray(raw)) {
     return [];
   }
@@ -168,7 +168,7 @@ export function normalizeShoppingListState(raw: unknown): ShoppingListState {
 
 export function serializeOrganizedFor(
   recipeSignature: string | null,
-  manualItems: ManualShoppingListItem[] = []
+  manualItems: ManualShoppingListItem[] = [],
 ): string | null {
   if (recipeSignature === null) {
     return null;
@@ -193,9 +193,7 @@ export function parseOrganizedFor(value: string | null | undefined): OrganizedFo
     try {
       const parsed = JSON.parse(normalized) as Record<string, unknown>;
       const recipeSignature =
-        typeof parsed.recipeSignature === "string"
-          ? parsed.recipeSignature.trim()
-          : null;
+        typeof parsed.recipeSignature === "string" ? parsed.recipeSignature.trim() : null;
       const manualItemIds = Array.isArray(parsed.manualItemIds)
         ? parsed.manualItemIds.flatMap((item) => {
             if (typeof item !== "string") {
@@ -223,8 +221,8 @@ export function parseOrganizedFor(value: string | null | undefined): OrganizedFo
 }
 
 export function listSignature(items: ShoppingListItem[]): string {
-  return [...items]
-    .sort((a, b) => {
+  return items
+    .toSorted((a, b) => {
       if (a.type !== b.type) {
         return a.type.localeCompare(b.type);
       }
@@ -242,7 +240,7 @@ export function listSignature(items: ShoppingListItem[]): string {
     .map((item) =>
       item.type === "recipe"
         ? `recipe:${item.recipeId}:${item.servings}`
-        : `manual:${item.id}:${item.name}:${item.amount}:${item.unit}`
+        : `manual:${item.id}:${item.name}:${item.amount}:${item.unit}`,
     )
     .join("|");
 }

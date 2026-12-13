@@ -5,13 +5,18 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 ## Commands
 
 ```bash
-npm run dev          # Start dev server (localhost:4321)
-npm run build        # Production build
-npm run preview      # Preview production build
-npx drizzle-kit push # Sync schema changes to SQLite (no migrations)
+bun install          # Install dependencies
+bun run dev          # Start dev server (localhost:4321)
+bun run build        # Production build
+bun run preview      # Preview production build
+bun run db:push      # Sync schema changes to SQLite (no migrations)
+bun test             # Run the test suite
+bun run check        # Type-check and verify client boundaries
+bun run lint         # Oxlint for code, ESLint for .astro templates
+bun run fmt:check    # Oxfmt check for non-Astro files
 ```
 
-No test runner or linter is configured.
+Tests run with `bun test` (files in `test/`). Linting is split: Oxlint for code, ESLint for `.astro` templates; Oxfmt formats non-Astro files.
 
 ## Architecture
 
@@ -21,7 +26,7 @@ No test runner or linter is configured.
 
 **Auth flow:** Better Auth handles email/password auth. Middleware (`src/middleware.ts`) resolves the session on every request and sets `Astro.locals.user` (typed in `src/env.d.ts`). API routes check `locals.user` for auth guards.
 
-**Database:** SQLite via better-sqlite3 with Drizzle ORM. DB file is `data/prepped.db`. Schema uses `drizzle-kit push` (not migrations). Ingredients and steps are stored as JSON columns (`text` with `mode: "json"`) typed as `Ingredient[]` and `Step[]`.
+**Database:** SQLite via bun:sqlite with Drizzle ORM. DB file is `data/prepped.db`. Schema uses `drizzle-kit push` (not migrations). Ingredients and steps are stored as JSON columns (`text` with `mode: "json"`) typed as `Ingredient[]` and `Step[]`.
 
 **Image pipeline:** Sharp converts uploads to WebP in two sizes (1600px full, 400px thumb). Stored in `data/uploads/{recipes,cook-logs}/`. Served via catch-all route `src/pages/api/uploads/[...path].ts`.
 
@@ -34,7 +39,8 @@ No test runner or linter is configured.
 ## Key Conventions
 
 - Path alias `@/*` maps to `./src/*`
-- Shadcn UI (new-york style) components live in `src/components/ui/` — add new ones via `npx shadcn@latest add <component>`
+- Shadcn UI (new-york style) components live in `src/components/ui/` — add new ones via `bunx shadcn@latest add <component>`
 - Tailwind CSS v4 using the Vite plugin (not PostCSS) — theme tokens defined in `src/styles/globals.css` with `@theme inline`
-- Database is synchronous (better-sqlite3) — no async needed for queries
+- Database is synchronous (bun:sqlite) — no async needed for queries
 - Slugs are auto-generated from titles; duplicates get a timestamp suffix
+- Linting/formatting: **Oxlint + Oxfmt** handle TS/TSX/JS/CSS; **ESLint + eslint-plugin-astro** handles `.astro` only. Oxlint/Oxfmt must ignore `*.astro`.

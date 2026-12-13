@@ -3,7 +3,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Trash2, GripVertical, Clock, Layers, Loader2, Search, Check, ChevronDown } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  GripVertical,
+  Clock,
+  Layers,
+  Loader2,
+  Search,
+  Check,
+  ChevronDown,
+} from "lucide-react";
 import ImageUpload from "./ImageUpload";
 import { t } from "@/lib/i18n";
 import { getApiErrorMessage } from "@/lib/api-errors";
@@ -50,7 +60,7 @@ function withStepDndId(step: Step): StepWithId {
   return { ...step, _dndId: `step-${++nextId}` };
 }
 
-interface RecipeData {
+export interface RecipeData {
   id?: number;
   title: string;
   description?: string;
@@ -105,7 +115,9 @@ function toOptionalPositiveNumber(value: NumericInputValue) {
 }
 
 function toOptionalPositiveStepDuration(value: number | undefined) {
-  return typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.ceil(value) : undefined;
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? Math.ceil(value)
+    : undefined;
 }
 
 function IngredientRowFields({
@@ -191,14 +203,9 @@ function SortableIngredientRow({
   disableRemove: boolean;
   showGroup: boolean;
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: ing._dndId });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: ing._dndId,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -207,7 +214,11 @@ function SortableIngredientRow({
   };
 
   return (
-    <div ref={setNodeRef} style={style} className="grid grid-cols-1 gap-2 sm:flex sm:items-center sm:gap-2">
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="grid grid-cols-1 gap-2 sm:flex sm:items-center sm:gap-2"
+    >
       <IngredientRowFields
         ing={ing}
         index={index}
@@ -294,8 +305,16 @@ function StepRowFields({
             step="any"
             placeholder={t("form.durationMin")}
             value={step.duration ?? ""}
-            onChange={(e) => onUpdate(index, "duration", e.target.value === "" ? undefined : Number(e.target.value))}
-            onBlur={() => onUpdate(index, "duration", toOptionalPositiveStepDuration(step.duration))}
+            onChange={(e) =>
+              onUpdate(
+                index,
+                "duration",
+                e.target.value === "" ? undefined : Number(e.target.value),
+              )
+            }
+            onBlur={() =>
+              onUpdate(index, "duration", toOptionalPositiveStepDuration(step.duration))
+            }
             className="w-36"
           />
         )}
@@ -329,14 +348,9 @@ function SortableStepRow({
   disableRemove: boolean;
   showDuration: boolean;
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: step._dndId });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: step._dndId,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -389,13 +403,19 @@ function StaticStepRow({
   );
 }
 
-export default function RecipeForm({ initial, tags: initialTags = [], collections: initialCollections = [] }: Props) {
+export default function RecipeForm({
+  initial,
+  tags: initialTags = [],
+  collections: initialCollections = [],
+}: Props) {
   const isEdit = !!initial?.id;
 
   const [title, setTitle] = useState(initial?.title || "");
   const [description, setDescription] = useState(initial?.description || "");
   const [ingredients, setIngredients] = useState<IngredientWithId[]>(
-    initial?.ingredients?.length ? initial.ingredients.map(withDndId) : [withDndId({ ...emptyIngredient })]
+    initial?.ingredients?.length
+      ? initial.ingredients.map(withDndId)
+      : [withDndId({ ...emptyIngredient })],
   );
   const [cookingSupplies, setCookingSupplies] = useState<string[]>(initial?.cookingSupplies || []);
   const [showCookingSupplies, setShowCookingSupplies] = useState(false);
@@ -403,7 +423,7 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
-    useSensor(KeyboardSensor)
+    useSensor(KeyboardSensor),
   );
 
   function handleDragEnd(event: DragEndEvent) {
@@ -417,7 +437,7 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
     }
   }
   const [steps, setSteps] = useState<StepWithId[]>(
-    initial?.steps?.length ? initial.steps.map(withStepDndId) : [withStepDndId(emptyStep(1))]
+    initial?.steps?.length ? initial.steps.map(withStepDndId) : [withStepDndId(emptyStep(1))],
   );
   const [showStepDurations, setShowStepDurations] = useState(false);
   const [showGroups, setShowGroups] = useState(false);
@@ -441,7 +461,7 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
   const [notes, setNotes] = useState(initial?.notes || "");
   const [imageUrl, setImageUrl] = useState(initial?.imageUrl || "");
   const [imageProvider, setImageProvider] = useState<RecipeData["imageProvider"]>(
-    normalizeImageProvider(initial?.imageProvider)
+    normalizeImageProvider(initial?.imageProvider),
   );
   const [imageAuthorName, setImageAuthorName] = useState(initial?.imageAuthorName || "");
   const [imageAuthorUrl, setImageAuthorUrl] = useState(initial?.imageAuthorUrl || "");
@@ -457,7 +477,7 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
   const [availableCollections, setAvailableCollections] = useState(initialCollections);
   const [selectedTags, setSelectedTags] = useState<number[]>(initial?.tagIds || []);
   const [selectedCollections, setSelectedCollections] = useState<number[]>(
-    initial?.collectionIds || []
+    initial?.collectionIds || [],
   );
   const [isHydrated, setIsHydrated] = useState(false);
   const [newTagName, setNewTagName] = useState("");
@@ -478,8 +498,10 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
       });
       const tag = await res.json();
       if (tag.id) {
-        setAvailableTags((prev) => prev.some((t) => t.id === tag.id) ? prev : [...prev, tag]);
-        setSelectedTags((prev) => prev.includes(tag.id) ? prev : [...prev, tag.id]);
+        setAvailableTags((prev) =>
+          prev.some((existing) => existing.id === tag.id) ? prev : [...prev, tag],
+        );
+        setSelectedTags((prev) => (prev.includes(tag.id) ? prev : [...prev, tag.id]));
         setNewTagName("");
       }
     } catch {}
@@ -498,8 +520,10 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
       });
       const col = await res.json();
       if (col.id) {
-        setAvailableCollections((prev) => prev.some((c) => c.id === col.id) ? prev : [...prev, col]);
-        setSelectedCollections((prev) => prev.includes(col.id) ? prev : [...prev, col.id]);
+        setAvailableCollections((prev) =>
+          prev.some((c) => c.id === col.id) ? prev : [...prev, col],
+        );
+        setSelectedCollections((prev) => (prev.includes(col.id) ? prev : [...prev, col.id]));
         setNewCollectionName("");
       }
     } catch {}
@@ -585,7 +609,10 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
     try {
       const params = new URLSearchParams({ q: query });
       const res = await fetch(`/api/unsplash/search?${params.toString()}`);
-      const data = await res.json().catch(() => null) as { results?: UnsplashPhotoResult[]; error?: string } | null;
+      const data = (await res.json().catch(() => null)) as {
+        results?: UnsplashPhotoResult[];
+        error?: string;
+      } | null;
 
       if (!res.ok) {
         setCoverSearchResults([]);
@@ -657,9 +684,7 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
     const validIngredients = ingredients
       .filter((i) => i.name.trim())
       .map(({ _dndId, ...rest }) => rest);
-    const validCookingSupplies = cookingSupplies
-      .map((item) => item.trim())
-      .filter(Boolean);
+    const validCookingSupplies = cookingSupplies.map((item) => item.trim()).filter(Boolean);
     const validSteps = steps
       .filter((s) => s.instruction.trim())
       .map(({ _dndId, ...rest }, i) => ({
@@ -808,8 +833,15 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
       <div className="space-y-4">
         <h2 className="text-2xl font-medium tracking-tight">{t("form.ingredientsRequired")}</h2>
         {isHydrated ? (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <SortableContext items={ingredients.map((i) => i._dndId)} strategy={verticalListSortingStrategy}>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={ingredients.map((i) => i._dndId)}
+              strategy={verticalListSortingStrategy}
+            >
               {ingredients.map((ing, i) => (
                 <SortableIngredientRow
                   key={ing._dndId}
@@ -868,13 +900,14 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
               <span>{t("recipe.cookingSupplies")}</span>
               {cookingSuppliesCount > 0 && (
                 <span className="text-sm font-normal text-muted-foreground">
-                  {t("recipe.cookingSuppliesCount").replace("{count}", String(cookingSuppliesCount))}
+                  {t("recipe.cookingSuppliesCount").replace(
+                    "{count}",
+                    String(cookingSuppliesCount),
+                  )}
                 </span>
               )}
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("form.cookingSuppliesHint")}
-            </p>
+            <p className="mt-1 text-sm text-muted-foreground">{t("form.cookingSuppliesHint")}</p>
           </div>
           <ChevronDown
             className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${
@@ -922,8 +955,15 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
       <div className="space-y-4">
         <h2 className="text-2xl font-medium tracking-tight">{t("form.stepsRequired")}</h2>
         {isHydrated ? (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleStepDragEnd}>
-            <SortableContext items={steps.map((s) => s._dndId)} strategy={verticalListSortingStrategy}>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleStepDragEnd}
+          >
+            <SortableContext
+              items={steps.map((s) => s._dndId)}
+              strategy={verticalListSortingStrategy}
+            >
               {steps.map((step, i) => (
                 <SortableStepRow
                   key={step._dndId}
@@ -1011,31 +1051,51 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
                 disabled={coverSearchLoading}
                 className="sm:min-w-28"
               >
-                {coverSearchLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-                {coverSearchLoading ? t("recipe.coverSearchLoading") : t("recipe.coverSearchButton")}
+                {coverSearchLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Search className="h-4 w-4" />
+                )}
+                {coverSearchLoading
+                  ? t("recipe.coverSearchLoading")
+                  : t("recipe.coverSearchButton")}
               </Button>
             </div>
 
-            {imageProvider === "unsplash" && imageAuthorName && imageAuthorUrl && imageSourceUrl && (
-              <p className="text-xs text-muted-foreground">
-                {t("recipe.coverPhotoBy")}{" "}
-                <a href={imageAuthorUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                  {imageAuthorName}
-                </a>{" "}
-                {t("recipe.onUnsplash")}{" "}
-                <a href={imageSourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                  Unsplash
-                </a>
-              </p>
-            )}
+            {imageProvider === "unsplash" &&
+              imageAuthorName &&
+              imageAuthorUrl &&
+              imageSourceUrl && (
+                <p className="text-xs text-muted-foreground">
+                  {t("recipe.coverPhotoBy")}{" "}
+                  <a
+                    href={imageAuthorUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    {imageAuthorName}
+                  </a>{" "}
+                  {t("recipe.onUnsplash")}{" "}
+                  <a
+                    href={imageSourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    Unsplash
+                  </a>
+                </p>
+              )}
 
-            {coverSearchError && (
-              <p className="text-sm text-destructive">{coverSearchError}</p>
-            )}
+            {coverSearchError && <p className="text-sm text-destructive">{coverSearchError}</p>}
 
-            {coverSearchSubmitted && !coverSearchLoading && !coverSearchError && coverSearchResults.length === 0 && (
-              <p className="text-sm text-muted-foreground">{t("recipe.coverSearchNoResults")}</p>
-            )}
+            {coverSearchSubmitted &&
+              !coverSearchLoading &&
+              !coverSearchError &&
+              coverSearchResults.length === 0 && (
+                <p className="text-sm text-muted-foreground">{t("recipe.coverSearchNoResults")}</p>
+              )}
 
             {coverSearchResults.length > 0 && (
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -1084,9 +1144,7 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
               type="button"
               onClick={() =>
                 setSelectedTags((prev) =>
-                  prev.includes(tag.id)
-                    ? prev.filter((id) => id !== tag.id)
-                    : [...prev, tag.id]
+                  prev.includes(tag.id) ? prev.filter((id) => id !== tag.id) : [...prev, tag.id],
                 )
               }
               aria-pressed={selectedTags.includes(tag.id)}
@@ -1136,9 +1194,7 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
               type="button"
               onClick={() =>
                 setSelectedCollections((prev) =>
-                  prev.includes(col.id)
-                    ? prev.filter((id) => id !== col.id)
-                    : [...prev, col.id]
+                  prev.includes(col.id) ? prev.filter((id) => id !== col.id) : [...prev, col.id],
                 )
               }
               aria-pressed={selectedCollections.includes(col.id)}
@@ -1212,7 +1268,11 @@ export default function RecipeForm({ initial, tags: initialTags = [], collection
         </div>
       </div>
 
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
       <div className="flex flex-wrap gap-2 border-t border-border pt-8">
         <Button type="submit" size="lg" disabled={saving}>

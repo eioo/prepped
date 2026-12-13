@@ -112,9 +112,7 @@ function collectImportMatches(content) {
 }
 
 async function main() {
-  const files = (
-    await Promise.all(SCAN_DIRS.map((dir) => walkFiles(path.join(ROOT, dir))))
-  ).flat();
+  const files = (await Promise.all(SCAN_DIRS.map((dir) => walkFiles(path.join(ROOT, dir))))).flat();
 
   const violations = [];
 

@@ -1,11 +1,14 @@
 const fi = {
   "recipeFlow.title": "Kokkausohje",
   "recipeFlow.loading": "Luodaan kokkausohjetta…",
-  "recipeFlow.loadingHint": "Ohje luodaan automaattisesti taustalla. Voit jo seurata alla olevia vaiheita.",
+  "recipeFlow.loadingHint":
+    "Ohje luodaan automaattisesti taustalla. Voit jo seurata alla olevia vaiheita.",
   "recipeFlow.error": "Kokkausohjetta ei voitu ladata.",
-  "recipeFlow.staleError": "Resepti on muuttunut. Lataa sivu uudelleen nähdäksesi uusimman version.",
+  "recipeFlow.staleError":
+    "Resepti on muuttunut. Lataa sivu uudelleen nähdäksesi uusimman version.",
   "recipeFlow.busyError": "Yritä uudelleen muutaman minuutin kuluttua.",
-  "recipeFlow.unverifiedError": "Luotettavaa kokkausohjetta ei voitu luoda. Noudata alla olevia alkuperäisiä vaiheita.",
+  "recipeFlow.unverifiedError":
+    "Luotettavaa kokkausohjetta ei voitu luoda. Noudata alla olevia alkuperäisiä vaiheita.",
   "recipeFlow.tooLargeError": "Resepti on liian pitkä kokkausohjeen luomiseen.",
   "recipeFlow.retry": "Yritä uudelleen",
   "recipeFlow.signIn": "Kirjaudu sisään luodaksesi kokkausohjeen.",
@@ -15,7 +18,8 @@ const fi = {
   "recipeFlow.total": "yhteensä {amount}",
   "recipeFlow.fromEarlier": "vaiheesta “{label}”",
   "recipeFlow.fullStep": "Vaihe {n} kokonaisuudessaan",
-  "recipeFlow.scaledNote": "Ainesosien kokonaismäärät vastaavat {servings} annosta. Vaiheiden tekstit ja niissä mainitut määrät ovat ennallaan ja vastaavat {original} annosta.",
+  "recipeFlow.scaledNote":
+    "Ainesosien kokonaismäärät vastaavat {servings} annosta. Vaiheiden tekstit ja niissä mainitut määrät ovat ennallaan ja vastaavat {original} annosta.",
 
   // Site
   "site.title": "Prepped",
@@ -45,7 +49,8 @@ const fi = {
   "home.communityDesc": "Muiden kokkaajien reseptejä",
   "home.allMembers": "Kaikki jäsenet",
   "home.heroBadge": "Omat reseptit, oma yhteisö",
-  "home.heroDesc": "Paikka, jossa voit kerätä ja kokeilla reseptejä sekä jakaa niitä luotettujen läheisten kanssa.",
+  "home.heroDesc":
+    "Paikka, jossa voit kerätä ja kokeilla reseptejä sekä jakaa niitä luotettujen läheisten kanssa.",
   "home.getStarted": "Aloita",
   "home.members": "Jäsenet",
   "home.cooked": "Kokattu",
@@ -126,13 +131,15 @@ const fi = {
   "recipe.savedBadge": "Tallennettu",
   "recipe.communityResults": "Yhteisö",
   "recipe.coverSearchTitle": "Tai hae kansikuva verkosta",
-  "recipe.coverSearchHelper": "Vinkki: Unsplash-haku antaa parhaat tulokset englanninkielisillä ruokien nimillä.",
+  "recipe.coverSearchHelper":
+    "Vinkki: Unsplash-haku antaa parhaat tulokset englanninkielisillä ruokien nimillä.",
   "recipe.coverSearchPlaceholder": "Hae kansikuvia...",
   "recipe.coverSearchButton": "Hae",
   "recipe.coverSearchLoading": "Haetaan...",
   "recipe.coverSearchSelect": "Käytä tätä kuvaa",
   "recipe.coverSearchSelected": "Valittu",
-  "recipe.coverSearchNoResults": "Kansikuvia ei löytynyt. Kokeile toista englanninkielistä ruoan nimeä.",
+  "recipe.coverSearchNoResults":
+    "Kansikuvia ei löytynyt. Kokeile toista englanninkielistä ruoan nimeä.",
   "recipe.coverSearchError": "Kansikuvia ei voitu ladata juuri nyt.",
   "recipe.coverSearchEmptyQuery": "Anna ruoan nimi hakeaksesi kuvia Unsplashista.",
   "recipe.coverPhotoBy": "Kuvaaja:",
@@ -146,12 +153,15 @@ const fi = {
   "import.photo": "Tuo kuvasta",
   "import.addSecondPhoto": "Lisää toinen kuva",
   "import.photoDesc": "Ota kuva keittokirjan sivusta",
-  "import.photoCountHint": "Lataa enintään 5 kuvaa (esimerkiksi reseptin kaikki sivut keittokirjasta)",
+  "import.photoCountHint":
+    "Lataa enintään 5 kuvaa (esimerkiksi reseptin kaikki sivut keittokirjasta)",
   "import.photosSelected": "kuvaa valittu",
   "import.importing": "Tuodaan ja jäsennetään reseptiä...",
   "import.progressDirect": "Yritetään tuoda resepti suoraan verkkosivulta...",
-  "import.progressBrowser": "Verkkosivusto esti suoran haun. Yritetään uudelleen avaamalla sivu selaimessa...",
-  "import.progressBrowserAdvanced": "Yritetään uudelleen käsittelemällä verkkosivua tarkemmin (tämä voi kestää pidempään)...",
+  "import.progressBrowser":
+    "Verkkosivusto esti suoran haun. Yritetään uudelleen avaamalla sivu selaimessa...",
+  "import.progressBrowserAdvanced":
+    "Yritetään uudelleen käsittelemällä verkkosivua tarkemmin (tämä voi kestää pidempään)...",
   "import.reviewMessage": "Resepti tuotu. Tarkista ja muokkaa reseptiä alla ennen tallentamista.",
   "import.startOver": "Aloita alusta",
   "import.backToOptions": "Takaisin tuontivaihtoehtoihin",
@@ -160,7 +170,8 @@ const fi = {
   "import.import": "Tuo",
   "import.pasteText": "Liitä reseptiteksti",
   "import.pasteTextDesc": "Liitä reseptiteksti mistä tahansa, niin jäsennämme sen puolestasi",
-  "import.pasteTextPlaceholder": "Liitä resepti tähän...\n\nAinesosat:\n- 200 g jauhoja\n- 100 g sokeria\n...\n\nVaiheet:\n1. Esilämmitä uuni...",
+  "import.pasteTextPlaceholder":
+    "Liitä resepti tähän...\n\nAinesosat:\n- 200 g jauhoja\n- 100 g sokeria\n...\n\nVaiheet:\n1. Esilämmitä uuni...",
   "import.parseRecipe": "Jäsennä resepti",
   "import.fromPhotoDesc": "Ota kuva keittokirjan sivusta tai lataa kuva",
   "import.upload": "Lataa",
@@ -170,7 +181,8 @@ const fi = {
   "import.errorImport": "Tuonti epäonnistui",
   "import.errorParse": "Reseptin jäsentäminen epäonnistui",
   "import.errorPhoto": "Reseptin tunnistaminen kuvasta epäonnistui",
-  "import.errorTimeout": "Tuonti aikakatkaistiin. Yritä uudelleen selkeämmillä tai pienemmillä kuvilla.",
+  "import.errorTimeout":
+    "Tuonti aikakatkaistiin. Yritä uudelleen selkeämmillä tai pienemmillä kuvilla.",
   "import.errorTooManyPhotos": "Lataa enintään 5 kuvaa",
   "import.errorImportRecipe": "Reseptin tuonti epäonnistui",
 
@@ -305,7 +317,8 @@ const fi = {
   "form.prepMin": "Valmistelu (min)",
   "form.cookMin": "Kypsennys (min)",
   "form.ingredientsRequired": "Ainesosat *",
-  "form.cookingSuppliesHint": "Reseptissä tarvittavat välineet ja tarvikkeet. Täyttäminen on vapaaehtoista.",
+  "form.cookingSuppliesHint":
+    "Reseptissä tarvittavat välineet ja tarvikkeet. Täyttäminen on vapaaehtoista.",
   "form.cookingSupplyPlaceholder": "esim. uunipelti",
   "form.cookingSuppliesEmpty": "Keittiövälineitä ei ole vielä lisätty.",
   "form.amount": "Määrä",
@@ -393,17 +406,21 @@ const fi = {
   "profile.chatPromptPlaceholder": "esim. Vastaa aina suomeksi",
   "profile.shoppingPrompt": "Ostoslistan ohjeet",
   "profile.shoppingPromptDesc": "Omat ohjeet tekoälylle ostoslistan järjestelyä varten",
-  "profile.shoppingPromptPlaceholder": "esim. Käytä suomenkielisiä ryhmien nimiä ja ryhmittele ostokset kaupan osastojen mukaan",
+  "profile.shoppingPromptPlaceholder":
+    "esim. Käytä suomenkielisiä ryhmien nimiä ja ryhmittele ostokset kaupan osastojen mukaan",
   "profile.groupPrompts": "Kehotteet",
   "profile.groupOther": "Muut",
   "profile.language": "Kieli",
-  "profile.languageDesc": "Valitse sovelluksen käyttämä kieli. Muutos tulee voimaan tallennuksen jälkeen.",
+  "profile.languageDesc":
+    "Valitse sovelluksen käyttämä kieli. Muutos tulee voimaan tallennuksen jälkeen.",
   "profile.apiToken": "API-tunniste",
-  "profile.apiTokenDesc": "Käytä tätä tunnistetta reseptien luomiseen ulkoisilla työkaluilla ja LLM-kielimalleilla.",
+  "profile.apiTokenDesc":
+    "Käytä tätä tunnistetta reseptien luomiseen ulkoisilla työkaluilla ja LLM-kielimalleilla.",
   "profile.apiDocs": "API-ohjeet",
   "profile.apiTokenReady": "Uusi tunniste",
   "profile.copyToken": "Kopioi tunniste",
-  "profile.apiTokenOneTime": "Tunniste näytetään kokonaisuudessaan vain kerran. Säilytä se turvallisessa paikassa.",
+  "profile.apiTokenOneTime":
+    "Tunniste näytetään kokonaisuudessaan vain kerran. Säilytä se turvallisessa paikassa.",
   "profile.apiTokenEmpty": "Ei vielä API-tunnistetta.",
   "profile.apiTokenActive": "Tililläsi on aktiivinen API-tunniste.",
   "profile.apiTokenCreated": "Luotu",
@@ -412,9 +429,11 @@ const fi = {
   "profile.regenerateToken": "Luo uusi tunniste",
   "profile.revokeToken": "Mitätöi tunniste",
   "profile.cookingSuppliesExpandedByDefault": "Annen salainen asetus",
-  "profile.cookingSuppliesExpandedByDefaultDesc": "Kun asetus on käytössä, keittiövälineiden osio on reseptisivuilla valmiiksi auki.",
+  "profile.cookingSuppliesExpandedByDefaultDesc":
+    "Kun asetus on käytössä, keittiövälineiden osio on reseptisivuilla valmiiksi auki.",
   "profile.dirkSecretModeEnabled": "Dirkin salainen asetus",
-  "profile.dirkSecretModeEnabledDesc": "Lisää jokaisen reseptin ainesosaluetteloon ylimääräisen lusikallisen rakkautta ja loppuun suloisen viimeisen vaiheen.",
+  "profile.dirkSecretModeEnabledDesc":
+    "Lisää jokaisen reseptin ainesosaluetteloon ylimääräisen lusikallisen rakkautta ja loppuun suloisen viimeisen vaiheen.",
   "profile.saved": "Tallennettu",
   "profile.customizeHint": "Mukauta tekoälyä {link}",
 } as const;

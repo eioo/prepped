@@ -112,7 +112,11 @@ export default function CookLogForm({ recipeId, recipeSlug, redirectTo }: Props)
         />
       </div>
 
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
       <div className="flex gap-3">
         <Button type="submit" disabled={saving}>

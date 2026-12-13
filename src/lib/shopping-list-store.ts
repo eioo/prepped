@@ -9,7 +9,6 @@ import {
 export type {
   ManualShoppingListItem,
   OrganizedCategory,
-  RecipeShoppingListItem,
   ShoppingListItem,
   ShoppingListState,
 } from "./shopping-list";
@@ -146,18 +145,6 @@ export function getList(): ShoppingListItem[] {
   return state.items;
 }
 
-export function getOrganized(): OrganizedCategory[] | null {
-  return state.organized;
-}
-
-export function getOrganizedForList(): string | null {
-  return state.organizedFor;
-}
-
-export function getChecked(): string[] {
-  return state.checked;
-}
-
 export async function addItem(recipeId: number, defaultServings: number) {
   await ensureShoppingListLoaded();
 
@@ -167,7 +154,10 @@ export async function addItem(recipeId: number, defaultServings: number) {
 
   setState({
     ...state,
-    items: [...state.items, { type: "recipe", recipeId, servings: Math.max(1, Math.round(defaultServings)) }],
+    items: [
+      ...state.items,
+      { type: "recipe", recipeId, servings: Math.max(1, Math.round(defaultServings)) },
+    ],
   });
   scheduleSave();
 }
@@ -190,7 +180,7 @@ export async function updateServings(recipeId: number, servings: number) {
     items: state.items.map((item) =>
       item.type === "recipe" && item.recipeId === recipeId
         ? { ...item, servings: Math.max(1, Math.round(servings)) }
-        : item
+        : item,
     ),
   });
   scheduleSave();
@@ -226,14 +216,6 @@ export async function clearList() {
   }
 }
 
-export async function isInList(recipeId: number): Promise<boolean> {
-  await ensureShoppingListLoaded();
-
-  return state.items.some(
-    (item) => item.type === "recipe" && item.recipeId === recipeId
-  );
-}
-
 export async function addManualItem(name: string, amount = "", unit = "") {
   await ensureShoppingListLoaded();
 
@@ -254,16 +236,6 @@ export async function addManualItem(name: string, amount = "", unit = "") {
         unit: unit.trim(),
       },
     ],
-  });
-  scheduleSave();
-}
-
-export async function removeManualItem(id: string) {
-  await ensureShoppingListLoaded();
-
-  setState({
-    ...state,
-    items: state.items.filter((item) => item.type !== "manual" || item.id !== id),
   });
   scheduleSave();
 }
@@ -290,14 +262,6 @@ export function saveChecked(items: string[]) {
   setState({
     ...state,
     checked: [...items],
-  });
-  scheduleSave();
-}
-
-export function clearChecked() {
-  setState({
-    ...state,
-    checked: [],
   });
   scheduleSave();
 }

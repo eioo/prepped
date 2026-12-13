@@ -11,11 +11,6 @@ type ValidationIssue = {
   format?: string;
 };
 
-type ErrorPayload = {
-  error?: unknown;
-  issues?: ValidationIssue[];
-};
-
 function firstNonEmpty(values: Array<string | undefined>) {
   return values.find((value) => typeof value === "string" && value.trim());
 }
@@ -83,13 +78,19 @@ function formatValidationIssue(issue: ValidationIssue) {
 }
 
 export function getApiErrorMessage(payload: unknown, fallback: string) {
-  if (payload && typeof payload === "object" && "issues" in payload && Array.isArray(payload.issues)) {
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "issues" in payload &&
+    Array.isArray(payload.issues)
+  ) {
     const firstIssue = payload.issues.find(isValidationIssue);
     const formattedIssue = firstIssue ? formatValidationIssue(firstIssue) : undefined;
     if (formattedIssue) return formattedIssue;
   }
 
-  const error = payload && typeof payload === "object" && "error" in payload ? payload.error : payload;
+  const error =
+    payload && typeof payload === "object" && "error" in payload ? payload.error : payload;
 
   if (typeof error === "string" && error.trim()) return error;
 
@@ -99,7 +100,9 @@ export function getApiErrorMessage(payload: unknown, fallback: string) {
     const maybeMessage = "message" in error ? error.message : undefined;
     if (typeof maybeMessage === "string" && maybeMessage.trim()) return maybeMessage;
 
-    const flattened = fromFlattenedError(error as { formErrors?: string[]; fieldErrors?: FlattenedFieldErrors });
+    const flattened = fromFlattenedError(
+      error as { formErrors?: string[]; fieldErrors?: FlattenedFieldErrors },
+    );
     if (flattened) return flattened;
   }
 

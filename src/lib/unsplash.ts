@@ -17,7 +17,7 @@ export function getUnsplashAccessKey() {
   return (import.meta.env.UNSPLASH_ACCESS_KEY || process.env.UNSPLASH_ACCESS_KEY || "").trim();
 }
 
-export function appendUnsplashReferral(url: string) {
+function appendUnsplashReferral(url: string) {
   const target = new URL(url);
   target.searchParams.set("utm_source", UNSPLASH_REFERRAL_SOURCE);
   target.searchParams.set("utm_medium", "referral");
@@ -27,7 +27,11 @@ export function appendUnsplashReferral(url: string) {
 export function isUnsplashApiUrl(input: string) {
   try {
     const url = new URL(input);
-    return url.protocol === "https:" && url.hostname === "api.unsplash.com" && url.pathname.startsWith("/photos/");
+    return (
+      url.protocol === "https:" &&
+      url.hostname === "api.unsplash.com" &&
+      url.pathname.startsWith("/photos/")
+    );
   } catch {
     return false;
   }
@@ -53,7 +57,11 @@ export function toUnsplashPhotoResult(photo: {
   };
 }
 
-export async function fetchUnsplash(input: string, init: RequestInit = {}, timeoutMs = UNSPLASH_TIMEOUT_MS) {
+export async function fetchUnsplash(
+  input: string,
+  init: RequestInit = {},
+  timeoutMs = UNSPLASH_TIMEOUT_MS,
+) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 

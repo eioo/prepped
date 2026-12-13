@@ -60,6 +60,22 @@ function parseIPv4Tail(group: string): [number, number] | null {
   return [(nums[0] << 8) | nums[1], (nums[2] << 8) | nums[3]];
 }
 
+function normalizeIPv6Parts(parts: string[]) {
+  const out: number[] = [];
+  for (const part of parts) {
+    if (part.includes(".")) {
+      const tail = parseIPv4Tail(part);
+      if (!tail) return null;
+      out.push(...tail);
+      continue;
+    }
+    const value = Number.parseInt(part, 16);
+    if (Number.isNaN(value) || value < 0 || value > 0xffff) return null;
+    out.push(value);
+  }
+  return out;
+}
+
 function expandIPv6(ip: string): number[] | null {
   const [leftRaw, rightRaw] = ip.split("::");
   if (ip.includes("::") && rightRaw === undefined) return null;
@@ -67,24 +83,8 @@ function expandIPv6(ip: string): number[] | null {
   const left = leftRaw ? leftRaw.split(":").filter(Boolean) : [];
   const right = rightRaw ? rightRaw.split(":").filter(Boolean) : [];
 
-  const normalize = (parts: string[]) => {
-    const out: number[] = [];
-    for (const part of parts) {
-      if (part.includes(".")) {
-        const tail = parseIPv4Tail(part);
-        if (!tail) return null;
-        out.push(...tail);
-        continue;
-      }
-      const value = Number.parseInt(part, 16);
-      if (Number.isNaN(value) || value < 0 || value > 0xffff) return null;
-      out.push(value);
-    }
-    return out;
-  };
-
-  const leftNums = normalize(left);
-  const rightNums = normalize(right);
+  const leftNums = normalizeIPv6Parts(left);
+  const rightNums = normalizeIPv6Parts(right);
   if (!leftNums || !rightNums) return null;
 
   if (!ip.includes("::")) {
@@ -92,7 +92,7 @@ function expandIPv6(ip: string): number[] | null {
   }
 
   if (leftNums.length + rightNums.length > 8) return null;
-  const zeros = new Array(8 - leftNums.length - rightNums.length).fill(0);
+  const zeros = Array.from({ length: 8 - leftNums.length - rightNums.length }, () => 0);
   return [...leftNums, ...zeros, ...rightNums];
 }
 
@@ -193,7 +193,10 @@ export async function assertPublicHttpUrl(input: string | URL): Promise<URL> {
 }
 
 /** Fetch a public URL while validating every redirect target. */
-export async function fetchPublicHttpUrl(input: string | URL, init: RequestInit = {}): Promise<Response> {
+export async function fetchPublicHttpUrl(
+  input: string | URL,
+  init: RequestInit = {},
+): Promise<Response> {
   let url = await assertPublicHttpUrl(input);
 
   for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount += 1) {

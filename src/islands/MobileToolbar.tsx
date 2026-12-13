@@ -16,7 +16,8 @@ export default function MobileToolbar({ user, pathname, authMode }: Props) {
 
   return (
     <>
-      <nav className="fixed bottom-0 inset-x-0 z-50 lg:hidden border-t border-border bg-background"
+      <nav
+        className="fixed bottom-0 inset-x-0 z-50 lg:hidden border-t border-border bg-background"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         <div className="grid grid-cols-5 h-14">
@@ -24,7 +25,9 @@ export default function MobileToolbar({ user, pathname, authMode }: Props) {
           <a
             href="/recipes"
             className={`flex flex-col items-center justify-center gap-0.5 transition-colors ${
-              isActive("/recipes") && !pathname.includes("/new") ? "text-primary" : "text-muted-foreground"
+              isActive("/recipes") && !pathname.includes("/new")
+                ? "text-primary"
+                : "text-muted-foreground"
             }`}
           >
             <BookOpen className="w-5 h-5" strokeWidth={2} />
@@ -75,12 +78,7 @@ export default function MobileToolbar({ user, pathname, authMode }: Props) {
         </div>
       </nav>
 
-      <MobileNav
-        user={user}
-        authMode={authMode}
-        open={moreOpen}
-        onOpenChange={setMoreOpen}
-      />
+      <MobileNav user={user} authMode={authMode} open={moreOpen} onOpenChange={setMoreOpen} />
     </>
   );
 }

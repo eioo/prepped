@@ -20,6 +20,22 @@ interface Props {
   apiTokenLastUsedAt: string;
 }
 
+function formatDateTime(value: string) {
+  if (!value) return "";
+
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(value));
+  } catch {
+    return value;
+  }
+}
+
 export default function ProfileForm({
   importPrompt: initialImport,
   chatPrompt: initialChat,
@@ -37,7 +53,9 @@ export default function ProfileForm({
   const [chatPrompt, setChatPrompt] = useState(initialChat);
   const [shoppingPrompt, setShoppingPrompt] = useState(initialShopping);
   const [locale, setLocale] = useState<Locale>(initialLocale);
-  const [cookingSuppliesExpandedByDefault, setCookingSuppliesExpandedByDefault] = useState(initialCookingSuppliesExpandedByDefault);
+  const [cookingSuppliesExpandedByDefault, setCookingSuppliesExpandedByDefault] = useState(
+    initialCookingSuppliesExpandedByDefault,
+  );
   const [dirkSecretModeEnabled, setDirkSecretModeEnabled] = useState(initialDirkSecretModeEnabled);
   const [apiTokenPreview, setApiTokenPreview] = useState(initialApiTokenPreview);
   const [apiTokenCreatedAt, setApiTokenCreatedAt] = useState(initialApiTokenCreatedAt);
@@ -60,7 +78,14 @@ export default function ProfileForm({
       const res = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ importPrompt, chatPrompt, shoppingPrompt, locale, cookingSuppliesExpandedByDefault, dirkSecretModeEnabled }),
+        body: JSON.stringify({
+          importPrompt,
+          chatPrompt,
+          shoppingPrompt,
+          locale,
+          cookingSuppliesExpandedByDefault,
+          dirkSecretModeEnabled,
+        }),
       });
 
       if (!res.ok) {
@@ -95,47 +120,74 @@ export default function ProfileForm({
     const colors = ["#7c3aed", "#8b5cf6", "#a855f7", "#c084fc", "#ddd6fe"];
     const hearts = ["♥", "❤", "♡"];
     const bursts = [
-      { count: 28, minDistance: 55, maxDistance: 105, minDuration: 1400, maxDuration: 1900, spread: 220, rise: 55 },
-      { count: 24, minDistance: 80, maxDistance: 150, minDuration: 1800, maxDuration: 2500, spread: 260, rise: 80 },
+      {
+        count: 28,
+        minDistance: 55,
+        maxDistance: 105,
+        minDuration: 1400,
+        maxDuration: 1900,
+        spread: 220,
+        rise: 55,
+      },
+      {
+        count: 24,
+        minDistance: 80,
+        maxDistance: 150,
+        minDuration: 1800,
+        maxDuration: 2500,
+        spread: 260,
+        rise: 80,
+      },
     ];
 
     for (const burst of bursts) {
       for (let i = 0; i < burst.count; i += 1) {
-      const piece = document.createElement("span");
-      const angle = (-burst.spread / 2 + Math.random() * burst.spread) * (Math.PI / 180);
-      const distance = burst.minDistance + Math.random() * (burst.maxDistance - burst.minDistance);
-      const dx = Math.cos(angle) * distance;
-      const dy = Math.sin(angle) * distance - (burst.rise + Math.random() * 55);
-      const size = 12 + Math.random() * 12;
-      const rotation = Math.random() * 720 - 360;
+        const piece = document.createElement("span");
+        const angle = (-burst.spread / 2 + Math.random() * burst.spread) * (Math.PI / 180);
+        const distance =
+          burst.minDistance + Math.random() * (burst.maxDistance - burst.minDistance);
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance - (burst.rise + Math.random() * 55);
+        const size = 12 + Math.random() * 12;
+        const rotation = Math.random() * 720 - 360;
 
-      piece.setAttribute("aria-hidden", "true");
-      piece.textContent = hearts[i % hearts.length];
-      piece.style.position = "fixed";
-      piece.style.left = `${centerX}px`;
-      piece.style.top = `${centerY}px`;
-      piece.style.fontSize = `${size}px`;
-      piece.style.lineHeight = "1";
-      piece.style.color = colors[i % colors.length];
-      piece.style.pointerEvents = "none";
-      piece.style.userSelect = "none";
-      piece.style.zIndex = "9999";
-      piece.style.boxShadow = "0 0 12px rgba(168, 85, 247, 0.35)";
-      document.body.appendChild(piece);
+        piece.setAttribute("aria-hidden", "true");
+        piece.textContent = hearts[i % hearts.length];
+        piece.style.position = "fixed";
+        piece.style.left = `${centerX}px`;
+        piece.style.top = `${centerY}px`;
+        piece.style.fontSize = `${size}px`;
+        piece.style.lineHeight = "1";
+        piece.style.color = colors[i % colors.length];
+        piece.style.pointerEvents = "none";
+        piece.style.userSelect = "none";
+        piece.style.zIndex = "9999";
+        piece.style.boxShadow = "0 0 12px rgba(168, 85, 247, 0.35)";
+        document.body.appendChild(piece);
 
-      piece.animate(
-        [
-          { transform: "translate(-50%, -50%) translate3d(0, 0, 0) rotate(0deg)", opacity: 1 },
-          { transform: `translate(-50%, -50%) translate3d(${dx * 0.72}px, ${dy * 0.72}px, 0) rotate(${rotation * 0.65}deg)`, opacity: 1, offset: 0.68 },
-          { transform: `translate(-50%, -50%) translate3d(${dx}px, ${dy}px, 0) rotate(${rotation}deg)`, opacity: 0, offset: 1 },
-        ],
-        {
-          duration: burst.minDuration + Math.random() * (burst.maxDuration - burst.minDuration),
-          easing: "cubic-bezier(0.2, 0.8, 0.25, 1)",
-          fill: "forwards",
-        }
-      ).finished.finally(() => piece.remove());
-    }
+        piece
+          .animate(
+            [
+              { transform: "translate(-50%, -50%) translate3d(0, 0, 0) rotate(0deg)", opacity: 1 },
+              {
+                transform: `translate(-50%, -50%) translate3d(${dx * 0.72}px, ${dy * 0.72}px, 0) rotate(${rotation * 0.65}deg)`,
+                opacity: 1,
+                offset: 0.68,
+              },
+              {
+                transform: `translate(-50%, -50%) translate3d(${dx}px, ${dy}px, 0) rotate(${rotation}deg)`,
+                opacity: 0,
+                offset: 1,
+              },
+            ],
+            {
+              duration: burst.minDuration + Math.random() * (burst.maxDuration - burst.minDuration),
+              easing: "cubic-bezier(0.2, 0.8, 0.25, 1)",
+              fill: "forwards",
+            },
+          )
+          .finished.finally(() => piece.remove());
+      }
     }
   }
 
@@ -150,15 +202,32 @@ export default function ProfileForm({
     const colors = ["#f59e0b", "#fbbf24", "#fcd34d", "#fde68a", "#fef3c7"];
     const pieces = ["✦", "★", "✶", "✹"];
     const bursts = [
-      { count: 28, minDistance: 55, maxDistance: 105, minDuration: 1400, maxDuration: 1900, spread: 220, rise: 55 },
-      { count: 24, minDistance: 80, maxDistance: 150, minDuration: 1800, maxDuration: 2500, spread: 260, rise: 80 },
+      {
+        count: 28,
+        minDistance: 55,
+        maxDistance: 105,
+        minDuration: 1400,
+        maxDuration: 1900,
+        spread: 220,
+        rise: 55,
+      },
+      {
+        count: 24,
+        minDistance: 80,
+        maxDistance: 150,
+        minDuration: 1800,
+        maxDuration: 2500,
+        spread: 260,
+        rise: 80,
+      },
     ];
 
     for (const burst of bursts) {
       for (let i = 0; i < burst.count; i += 1) {
         const piece = document.createElement("span");
         const angle = (-burst.spread / 2 + Math.random() * burst.spread) * (Math.PI / 180);
-        const distance = burst.minDistance + Math.random() * (burst.maxDistance - burst.minDistance);
+        const distance =
+          burst.minDistance + Math.random() * (burst.maxDistance - burst.minDistance);
         const dx = Math.cos(angle) * distance;
         const dy = Math.sin(angle) * distance - (burst.rise + Math.random() * 55);
         const size = 12 + Math.random() * 12;
@@ -178,18 +247,28 @@ export default function ProfileForm({
         piece.style.boxShadow = "0 0 14px rgba(251, 191, 36, 0.4)";
         document.body.appendChild(piece);
 
-        piece.animate(
-          [
-            { transform: "translate(-50%, -50%) translate3d(0, 0, 0) rotate(0deg)", opacity: 1 },
-            { transform: `translate(-50%, -50%) translate3d(${dx * 0.72}px, ${dy * 0.72}px, 0) rotate(${rotation * 0.65}deg)`, opacity: 1, offset: 0.68 },
-            { transform: `translate(-50%, -50%) translate3d(${dx}px, ${dy}px, 0) rotate(${rotation}deg)`, opacity: 0, offset: 1 },
-          ],
-          {
-            duration: burst.minDuration + Math.random() * (burst.maxDuration - burst.minDuration),
-            easing: "cubic-bezier(0.2, 0.8, 0.25, 1)",
-            fill: "forwards",
-          }
-        ).finished.finally(() => piece.remove());
+        piece
+          .animate(
+            [
+              { transform: "translate(-50%, -50%) translate3d(0, 0, 0) rotate(0deg)", opacity: 1 },
+              {
+                transform: `translate(-50%, -50%) translate3d(${dx * 0.72}px, ${dy * 0.72}px, 0) rotate(${rotation * 0.65}deg)`,
+                opacity: 1,
+                offset: 0.68,
+              },
+              {
+                transform: `translate(-50%, -50%) translate3d(${dx}px, ${dy}px, 0) rotate(${rotation}deg)`,
+                opacity: 0,
+                offset: 1,
+              },
+            ],
+            {
+              duration: burst.minDuration + Math.random() * (burst.maxDuration - burst.minDuration),
+              easing: "cubic-bezier(0.2, 0.8, 0.25, 1)",
+              fill: "forwards",
+            },
+          )
+          .finished.finally(() => piece.remove());
       }
     }
   }
@@ -209,22 +288,6 @@ export default function ProfileForm({
 
     if (nextValue && !dirkSecretModeEnabled) {
       launchYellowConfetti();
-    }
-  }
-
-  function formatDateTime(value: string) {
-    if (!value) return "";
-
-    try {
-      return new Intl.DateTimeFormat(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(new Date(value));
-    } catch {
-      return value;
     }
   }
 
@@ -330,8 +393,12 @@ export default function ProfileForm({
         <div className="mt-6 space-y-8">
           {promptFields.map((field) => (
             <div key={field.id}>
-              <Label htmlFor={field.id} className="text-base">{field.label}</Label>
-              <p id={`${field.id}-desc`} className="mt-1 mb-3 text-sm text-muted-foreground">{field.description}</p>
+              <Label htmlFor={field.id} className="text-base">
+                {field.label}
+              </Label>
+              <p id={`${field.id}-desc`} className="mt-1 mb-3 text-sm text-muted-foreground">
+                {field.description}
+              </p>
               <Textarea
                 id={field.id}
                 aria-describedby={`${field.id}-desc`}
@@ -351,8 +418,12 @@ export default function ProfileForm({
         <h2 className="text-2xl font-medium tracking-tight">{t("profile.groupOther")}</h2>
         <div className="mt-6 space-y-6">
           <div>
-            <Label htmlFor="locale" className="text-base">{t("profile.language")}</Label>
-            <p id="locale-desc" className="mt-1 mb-3 text-sm text-muted-foreground">{t("profile.languageDesc")}</p>
+            <Label htmlFor="locale" className="text-base">
+              {t("profile.language")}
+            </Label>
+            <p id="locale-desc" className="mt-1 mb-3 text-sm text-muted-foreground">
+              {t("profile.languageDesc")}
+            </p>
             <select
               id="locale"
               aria-describedby="locale-desc"
@@ -361,7 +432,9 @@ export default function ProfileForm({
               className="h-10 w-full max-w-xs rounded-full border border-input bg-background px-4 text-base transition-colors hover:border-muted-foreground focus-visible:border-foreground focus-visible:outline-none md:text-sm"
             >
               {supportedLocales.map((value) => (
-                <option key={value} value={value}>{localeNames[value]}</option>
+                <option key={value} value={value}>
+                  {localeNames[value]}
+                </option>
               ))}
             </select>
           </div>
@@ -391,13 +464,20 @@ export default function ProfileForm({
           </div>
         </div>
 
-        {error && <p role="alert" className="mt-6 text-sm text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="mt-6 text-sm text-destructive">
+            {error}
+          </p>
+        )}
 
         <div className="mt-8 flex items-center gap-4">
           <Button type="submit" disabled={saving}>
             {saving ? t("common.loading") : t("common.save")}
           </Button>
-          <span role="status" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+          <span
+            role="status"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"
+          >
             {saved && (
               <>
                 <Check className="size-4" />
@@ -428,7 +508,12 @@ export default function ProfileForm({
             <Label htmlFor="rawApiToken">{t("profile.apiTokenReady")}</Label>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
               <Input id="rawApiToken" readOnly value={rawApiToken} className="font-mono text-xs" />
-              <Button type="button" variant="secondary" onClick={handleCopyApiToken} className="shrink-0">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleCopyApiToken}
+                className="shrink-0"
+              >
                 {apiTokenCopied ? <Check /> : <Copy />}
                 {apiTokenCopied ? t("shopping.copied") : t("profile.copyToken")}
               </Button>
@@ -438,7 +523,11 @@ export default function ProfileForm({
         ) : (
           <p className="mt-6">
             {apiTokenPreview ? t("profile.apiTokenActive") : t("profile.apiTokenEmpty")}
-            {apiTokenPreview && <span className="mt-1 block font-mono text-xs text-muted-foreground">{apiTokenPreview}</span>}
+            {apiTokenPreview && (
+              <span className="mt-1 block font-mono text-xs text-muted-foreground">
+                {apiTokenPreview}
+              </span>
+            )}
           </p>
         )}
 
@@ -459,14 +548,32 @@ export default function ProfileForm({
           </dl>
         )}
 
-        {apiTokenError && <p role="alert" className="mt-4 text-sm text-destructive">{apiTokenError}</p>}
+        {apiTokenError && (
+          <p role="alert" className="mt-4 text-sm text-destructive">
+            {apiTokenError}
+          </p>
+        )}
 
         <div className="mt-6 flex flex-wrap gap-2">
-          <Button type="button" variant={apiTokenPreview ? "outline" : "default"} onClick={handleGenerateApiToken} disabled={apiTokenBusy}>
-            {apiTokenBusy ? t("common.loading") : apiTokenPreview ? t("profile.regenerateToken") : t("profile.generateToken")}
+          <Button
+            type="button"
+            variant={apiTokenPreview ? "outline" : "default"}
+            onClick={handleGenerateApiToken}
+            disabled={apiTokenBusy}
+          >
+            {apiTokenBusy
+              ? t("common.loading")
+              : apiTokenPreview
+                ? t("profile.regenerateToken")
+                : t("profile.generateToken")}
           </Button>
           {apiTokenPreview && (
-            <Button type="button" variant="ghost" onClick={handleRevokeApiToken} disabled={apiTokenBusy}>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleRevokeApiToken}
+              disabled={apiTokenBusy}
+            >
               <Trash2 />
               {t("profile.revokeToken")}
             </Button>

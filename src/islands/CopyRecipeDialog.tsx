@@ -22,9 +22,7 @@ export default function CopyRecipeDialog({ recipeId, collections }: Props) {
   const [loading, setLoading] = useState(false);
 
   function toggleCollection(id: number) {
-    setSelected((prev) =>
-      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
-    );
+    setSelected((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
   }
 
   async function handleCopy() {
@@ -66,9 +64,7 @@ export default function CopyRecipeDialog({ recipeId, collections }: Props) {
           <p className="text-muted-foreground">{t("recipe.forkDesc")}</p>
           {collections.length > 0 && (
             <div>
-              <p className="mb-2 font-medium">
-                {t("recipe.addToCollections")}
-              </p>
+              <p className="mb-2 font-medium">{t("recipe.addToCollections")}</p>
               <div className="-mx-3 max-h-56 overflow-y-auto">
                 {collections.map((col) => (
                   <label
@@ -80,18 +76,15 @@ export default function CopyRecipeDialog({ recipeId, collections }: Props) {
                       onCheckedChange={() => toggleCollection(col.id)}
                     />
                     <span className="min-w-0 truncate">{col.name}</span>
-                    <span className="ml-auto text-sm text-muted-foreground tabular-nums">{col.recipeCount}</span>
+                    <span className="ml-auto text-sm text-muted-foreground tabular-nums">
+                      {col.recipeCount}
+                    </span>
                   </label>
                 ))}
               </div>
             </div>
           )}
-          <Button
-            onClick={handleCopy}
-            disabled={loading}
-            size="lg"
-            className="w-full"
-          >
+          <Button onClick={handleCopy} disabled={loading} size="lg" className="w-full">
             {loading ? t("recipe.copying") : t("recipe.copyRecipe")}
           </Button>
         </div>

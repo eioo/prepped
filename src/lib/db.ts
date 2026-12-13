@@ -1,5 +1,5 @@
-import { drizzle } from "drizzle-orm/better-sqlite3";
-import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { Database } from "bun:sqlite";
 import * as schema from "./schema";
 import { join } from "path";
 import { mkdirSync } from "fs";
@@ -8,8 +8,8 @@ const dataDir = join(process.cwd(), "data");
 mkdirSync(dataDir, { recursive: true });
 
 const sqlite = new Database(join(dataDir, "prepped.db"));
-sqlite.pragma("journal_mode = WAL");
-sqlite.pragma("foreign_keys = ON");
+sqlite.run("PRAGMA journal_mode = WAL");
+sqlite.run("PRAGMA foreign_keys = ON");
 
 export const db = drizzle(sqlite, { schema });
 

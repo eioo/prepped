@@ -26,8 +26,9 @@ export function toAiClientError(error: unknown): AiClientError {
   const rawMessage = getErrorMessage(error);
   const msg = rawMessage.toLowerCase();
   const statusCode = (() => {
-    const candidate = (error as { statusCode?: unknown; status?: unknown })?.statusCode
-      ?? (error as { statusCode?: unknown; status?: unknown })?.status;
+    const candidate =
+      (error as { statusCode?: unknown; status?: unknown })?.statusCode ??
+      (error as { statusCode?: unknown; status?: unknown })?.status;
     return typeof candidate === "number" ? candidate : null;
   })();
 
@@ -35,7 +36,8 @@ export function toAiClientError(error: unknown): AiClientError {
     return {
       status: 401,
       code: "AI_PROVIDER_AUTH",
-      message: "AI provider rejected credentials. Check OPENROUTER_API_KEY and model access in OpenRouter.",
+      message:
+        "AI provider rejected credentials. Check OPENROUTER_API_KEY and model access in OpenRouter.",
       details: rawMessage,
     };
   }
@@ -63,7 +65,8 @@ export function toAiClientError(error: unknown): AiClientError {
       return {
         status: 400,
         code: "AI_PROVIDER_UNSUPPORTED_IMAGE",
-        message: "The configured AI model cannot read photos. Set OPENROUTER_PRIMARY_MODEL to a vision-capable model.",
+        message:
+          "The configured AI model cannot read photos. Set OPENROUTER_PRIMARY_MODEL to a vision-capable model.",
         details: rawMessage,
       };
     }
@@ -71,7 +74,8 @@ export function toAiClientError(error: unknown): AiClientError {
     return {
       status: 400,
       code: "AI_PROVIDER_BAD_REQUEST",
-      message: "AI request was rejected by the provider. Please retry with a shorter or simpler input.",
+      message:
+        "AI request was rejected by the provider. Please retry with a shorter or simpler input.",
       details: rawMessage,
     };
   }
@@ -85,7 +89,8 @@ export function toAiClientError(error: unknown): AiClientError {
     return {
       status: 401,
       code: "AI_PROVIDER_AUTH",
-      message: "AI provider rejected credentials. Check OPENROUTER_API_KEY and model access in OpenRouter.",
+      message:
+        "AI provider rejected credentials. Check OPENROUTER_API_KEY and model access in OpenRouter.",
       details: rawMessage,
     };
   }

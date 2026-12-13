@@ -1,6 +1,10 @@
 import type { APIRoute } from "astro";
 import { getRequestUser } from "../../../lib/api-auth";
-import { createRecipeForUser, normalizeRecipeCreateInput, RecipeEnhanceError } from "../../../lib/recipe-create";
+import {
+  createRecipeForUser,
+  normalizeRecipeCreateInput,
+  RecipeEnhanceError,
+} from "../../../lib/recipe-create";
 import { apiRecipeCreateSchema } from "../../../lib/validation";
 
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -22,10 +26,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   const result = apiRecipeCreateSchema.safeParse(body);
   if (!result.success) {
-    return new Response(JSON.stringify({ error: result.error.flatten(), issues: result.error.issues }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ error: result.error.flatten(), issues: result.error.issues }),
+      {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   }
 
   try {

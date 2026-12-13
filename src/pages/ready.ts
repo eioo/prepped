@@ -4,7 +4,13 @@ import { db } from "../lib/db";
 
 export const GET: APIRoute = () => {
   try {
-    const requiredTables = ["users", "recipes", "shopping_lists", "recipe_comments", "notifications"];
+    const requiredTables = [
+      "users",
+      "recipes",
+      "shopping_lists",
+      "recipe_comments",
+      "notifications",
+    ];
     const rows = db.all(sql`
       SELECT name FROM sqlite_master
       WHERE type = 'table'
@@ -14,13 +20,19 @@ export const GET: APIRoute = () => {
     if (requiredTables.some((table) => !presentTables.has(table))) {
       throw new Error("Database schema is incomplete");
     }
-    return Response.json({ ok: true }, {
-      headers: { "Cache-Control": "no-store" },
-    });
+    return Response.json(
+      { ok: true },
+      {
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
   } catch {
-    return Response.json({ ok: false }, {
-      status: 503,
-      headers: { "Cache-Control": "no-store" },
-    });
+    return Response.json(
+      { ok: false },
+      {
+        status: 503,
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
   }
 };

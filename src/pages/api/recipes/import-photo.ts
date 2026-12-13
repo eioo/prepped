@@ -14,7 +14,8 @@ import {
 } from "../../../lib/import-shared";
 
 const PHOTO_MAX_FILES = 5;
-const PHOTO_MAX_REQUEST_BYTES = Math.ceil(PHOTO_MAX_FILES * MAX_IMAGE_SIZE_BYTES * 4 / 3) + 1_000_000;
+const PHOTO_MAX_REQUEST_BYTES =
+  Math.ceil((PHOTO_MAX_FILES * MAX_IMAGE_SIZE_BYTES * 4) / 3) + 1_000_000;
 
 export const POST: APIRoute = async ({ request, locals }) => {
   if (!locals.user) {
@@ -30,11 +31,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const photoBuffers: Buffer[] = [];
 
   if (contentType.includes("application/json")) {
-    const body = await request.json().catch(() => null) as { photos?: unknown } | null;
+    const body = (await request.json().catch(() => null)) as { photos?: unknown } | null;
     const photos = Array.isArray(body?.photos) ? body.photos : [];
 
     if (photos.length > PHOTO_MAX_FILES) {
-      return new Response(JSON.stringify({ error: `You can upload up to ${PHOTO_MAX_FILES} photos` }), { status: 400 });
+      return new Response(
+        JSON.stringify({ error: `You can upload up to ${PHOTO_MAX_FILES} photos` }),
+        { status: 400 },
+      );
     }
 
     for (const photo of photos) {
@@ -65,11 +69,16 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   if (photoBuffers.length === 0) {
-    return new Response(JSON.stringify({ error: "At least one photo is required" }), { status: 400 });
+    return new Response(JSON.stringify({ error: "At least one photo is required" }), {
+      status: 400,
+    });
   }
 
   if (photoBuffers.length > PHOTO_MAX_FILES) {
-    return new Response(JSON.stringify({ error: `You can upload up to ${PHOTO_MAX_FILES} photos` }), { status: 400 });
+    return new Response(
+      JSON.stringify({ error: `You can upload up to ${PHOTO_MAX_FILES} photos` }),
+      { status: 400 },
+    );
   }
 
   const ctx = getImportContext(locals.user.id);
@@ -84,7 +93,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
           .toBuffer();
 
         return processed.toString("base64");
-      })
+      }),
     );
 
     const imageContent = base64Photos.map((base64) => ({
@@ -110,7 +119,7 @@ ${rules}${ctx.userInstruction}`,
             ],
           },
         ],
-      })
+      }),
     );
     const recipe = normalizeRecipeOutput(object);
 
@@ -126,7 +135,7 @@ ${rules}${ctx.userInstruction}`,
         tagIds,
         collectionIds,
       }),
-      { headers: { "Content-Type": "application/json" } }
+      { headers: { "Content-Type": "application/json" } },
     );
   } catch (err) {
     const rawMessage = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
@@ -136,7 +145,9 @@ ${rules}${ctx.userInstruction}`,
       rawMessage.includes("heic")
     ) {
       return new Response(
-        JSON.stringify({ error: "Could not process this image format. Please use JPG, PNG, or WebP." }),
+        JSON.stringify({
+          error: "Could not process this image format. Please use JPG, PNG, or WebP.",
+        }),
         {
           status: 400,
           headers: { "Content-Type": "application/json" },
@@ -150,12 +161,9 @@ ${rules}${ctx.userInstruction}`,
       details: normalized.details,
     });
 
-    return new Response(
-      JSON.stringify({ error: normalized.message, code: normalized.code }),
-      {
-        status: normalized.status,
-        headers: { "Content-Type": "application/json" },
-      },
-    );
+    return new Response(JSON.stringify({ error: normalized.message, code: normalized.code }), {
+      status: normalized.status,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 };

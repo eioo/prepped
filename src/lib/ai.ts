@@ -11,14 +11,18 @@ export class AIConfigError extends Error {
   }
 }
 
-let _openrouter: ReturnType<typeof createOpenAI> | null = null;
+let openrouter: ReturnType<typeof createOpenAI> | null = null;
 
 const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 const DEFAULT_OPENROUTER_PRIMARY_MODEL = "openai/gpt-luna-latest";
 const DEFAULT_OPENROUTER_FALLBACK_MODEL = "openai/gpt-luna-latest";
 
 function resolveOpenRouterApiKey() {
-  const apiKey = (import.meta.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || "").trim();
+  const apiKey = (
+    import.meta.env.OPENROUTER_API_KEY ||
+    process.env.OPENROUTER_API_KEY ||
+    ""
+  ).trim();
   if (!apiKey) {
     throw new AIConfigError("OPENROUTER_API_KEY is not configured");
   }
@@ -43,7 +47,11 @@ function splitModels(raw: string) {
 }
 
 function resolveOpenRouterFallbackModels() {
-  const modelsCsv = (import.meta.env.OPENROUTER_FALLBACK_MODELS || process.env.OPENROUTER_FALLBACK_MODELS || "").trim();
+  const modelsCsv = (
+    import.meta.env.OPENROUTER_FALLBACK_MODELS ||
+    process.env.OPENROUTER_FALLBACK_MODELS ||
+    ""
+  ).trim();
   if (modelsCsv) return splitModels(modelsCsv);
 
   const singleFallbackModel = (
@@ -55,7 +63,11 @@ function resolveOpenRouterFallbackModels() {
 }
 
 function resolveOpenRouterBaseUrl() {
-  return (import.meta.env.OPENROUTER_BASE_URL || process.env.OPENROUTER_BASE_URL || DEFAULT_OPENROUTER_BASE_URL).trim();
+  return (
+    import.meta.env.OPENROUTER_BASE_URL ||
+    process.env.OPENROUTER_BASE_URL ||
+    DEFAULT_OPENROUTER_BASE_URL
+  ).trim();
 }
 
 function getConfiguredOpenRouterModels() {
@@ -77,21 +89,25 @@ function getConfiguredOpenRouterModels() {
 }
 
 function getOpenRouter() {
-  if (!_openrouter) {
+  if (!openrouter) {
     const headers: Record<string, string> = {};
     const appUrl = (import.meta.env.BETTER_AUTH_URL || process.env.BETTER_AUTH_URL || "").trim();
-    const appName = (import.meta.env.OPENROUTER_APP_NAME || process.env.OPENROUTER_APP_NAME || "Prepped").trim();
+    const appName = (
+      import.meta.env.OPENROUTER_APP_NAME ||
+      process.env.OPENROUTER_APP_NAME ||
+      "Prepped"
+    ).trim();
 
     if (appUrl) headers["HTTP-Referer"] = appUrl;
     if (appName) headers["X-Title"] = appName;
 
-    _openrouter = createOpenAI({
+    openrouter = createOpenAI({
       apiKey: resolveOpenRouterApiKey(),
       baseURL: resolveOpenRouterBaseUrl(),
       headers,
     });
   }
-  return _openrouter;
+  return openrouter;
 }
 
 type ChatModelCandidate = {
@@ -106,17 +122,15 @@ function getConfiguredChatModels(): ChatModelCandidate[] {
   }));
 }
 
-export function getChatModel() {
-  return getConfiguredChatModels()[0].model;
-}
-
 function toErrorMessage(error: unknown) {
   if (error instanceof Error) return error.message;
   if (typeof error === "string") return error;
   return "Unknown error";
 }
 
-export async function withChatModelFallback<T>(run: (model: LanguageModel) => Promise<T>): Promise<T> {
+export async function withChatModelFallback<T>(
+  run: (model: LanguageModel) => Promise<T>,
+): Promise<T> {
   const candidates = getConfiguredChatModels();
   let lastError: unknown;
 

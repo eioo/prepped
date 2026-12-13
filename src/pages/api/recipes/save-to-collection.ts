@@ -63,7 +63,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
     for (const colId of currentSet) {
       if (!desiredSet.has(colId)) {
         tx.delete(recipeCollections)
-          .where(and(eq(recipeCollections.recipeId, recipeId), eq(recipeCollections.collectionId, colId)))
+          .where(
+            and(
+              eq(recipeCollections.recipeId, recipeId),
+              eq(recipeCollections.collectionId, colId),
+            ),
+          )
           .run();
         removedCount++;
       }

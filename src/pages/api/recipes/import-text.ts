@@ -35,7 +35,7 @@ ${rules}
 
 Text:
 ${text.slice(0, 10000)}${ctx.userInstruction}`,
-      })
+      }),
     );
     const recipe = normalizeRecipeOutput(object);
 
@@ -51,7 +51,7 @@ ${text.slice(0, 10000)}${ctx.userInstruction}`,
         tagIds,
         collectionIds,
       }),
-      { headers: { "Content-Type": "application/json" } }
+      { headers: { "Content-Type": "application/json" } },
     );
   } catch (err) {
     const normalized = toAiClientError(err);
@@ -60,12 +60,9 @@ ${text.slice(0, 10000)}${ctx.userInstruction}`,
       details: normalized.details,
     });
 
-    return new Response(
-      JSON.stringify({ error: normalized.message, code: normalized.code }),
-      {
-        status: normalized.status,
-        headers: { "Content-Type": "application/json" },
-      },
-    );
+    return new Response(JSON.stringify({ error: normalized.message, code: normalized.code }), {
+      status: normalized.status,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 };

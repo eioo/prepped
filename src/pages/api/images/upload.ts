@@ -6,7 +6,7 @@ import {
   processAndSaveImageBuffer,
 } from "../../../lib/images";
 
-const MAX_UPLOAD_REQUEST_BYTES = Math.ceil(MAX_IMAGE_SIZE_BYTES * 4 / 3) + 100_000;
+const MAX_UPLOAD_REQUEST_BYTES = Math.ceil((MAX_IMAGE_SIZE_BYTES * 4) / 3) + 100_000;
 
 export const POST: APIRoute = async ({ request, locals }) => {
   if (!locals.user) {
@@ -26,7 +26,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   let mimeType: string | null = null;
 
   if (contentType.includes("application/json")) {
-    const body = await request.json().catch(() => null) as {
+    const body = (await request.json().catch(() => null)) as {
       image?: unknown;
       subdir?: unknown;
       mimeType?: unknown;
@@ -43,7 +43,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     const dataUrlMatch = image.match(/^data:([^;]+);base64,(.+)$/);
     const base64Payload = dataUrlMatch ? dataUrlMatch[2] : image;
-    mimeType = dataUrlMatch?.[1] || (typeof body?.mimeType === "string" ? body.mimeType : "") || "image/jpeg";
+    mimeType =
+      dataUrlMatch?.[1] ||
+      (typeof body?.mimeType === "string" ? body.mimeType : "") ||
+      "image/jpeg";
     try {
       buffer = decodeBase64Image(base64Payload);
     } catch (error) {

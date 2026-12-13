@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Camera, Loader2, PenLine } from "lucide-react";
-import RecipeForm from "./RecipeForm";
+import RecipeForm, { type RecipeData } from "./RecipeForm";
 import { t } from "@/lib/i18n";
 import { normalizeImageProvider } from "@/lib/image-provider";
 
@@ -32,7 +32,7 @@ function isUrlImportMode(value: unknown): value is UrlImportMode {
 
 async function readError(response: Response, fallback: string): Promise<ImportApiError> {
   try {
-    const data = await response.json() as { error?: unknown; code?: unknown; nextMode?: unknown };
+    const data = (await response.json()) as { error?: unknown; code?: unknown; nextMode?: unknown };
     if (typeof data.error === "string" && data.error.trim().length > 0) {
       return {
         message: data.error,
@@ -59,19 +59,25 @@ function importStageLabel(stage: UrlImportMode | null) {
 function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.addEventListener("load", () => {
       if (typeof reader.result === "string") {
         resolve(reader.result);
         return;
       }
       reject(new Error("Failed to read file"));
-    };
-    reader.onerror = () => reject(reader.error || new Error("Failed to read file"));
+    });
+    reader.addEventListener("error", () =>
+      reject(reader.error || new Error("Failed to read file")),
+    );
     reader.readAsDataURL(file);
   });
 }
 
-function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit, timeoutMs = PHOTO_UPLOAD_TIMEOUT_MS) {
+function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit,
+  timeoutMs = PHOTO_UPLOAD_TIMEOUT_MS,
+) {
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
 
@@ -84,14 +90,14 @@ function loadImageFromFile(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => {
+    img.addEventListener("load", () => {
       URL.revokeObjectURL(objectUrl);
       resolve(img);
-    };
-    img.onerror = () => {
+    });
+    img.addEventListener("error", () => {
       URL.revokeObjectURL(objectUrl);
       reject(new Error("Could not decode image"));
-    };
+    });
     img.src = objectUrl;
   });
 }
@@ -149,13 +155,16 @@ async function normalizePhotosForUpload(files: File[]) {
   return Promise.all(files.map((file) => normalizePhotoForUpload(file)));
 }
 
-export default function NewRecipePage({ tags: initialTags, collections: initialCollections }: Props) {
+export default function NewRecipePage({
+  tags: initialTags,
+  collections: initialCollections,
+}: Props) {
   const [mode, setMode] = useState<Mode>("choose");
   const [url, setUrl] = useState("");
   const [pasteText, setPasteText] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [imported, setImported] = useState<any>(null);
+  const [imported, setImported] = useState<RecipeData | null>(null);
   const [tags, setTags] = useState(initialTags);
   const [collections, setCollections] = useState(initialCollections);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
@@ -319,8 +328,12 @@ export default function NewRecipePage({ tags: initialTags, collections: initialC
 
   async function refreshTagsCollections() {
     const [tagsRes, colsRes] = await Promise.all([
-      fetch("/api/tags").then((r) => r.json()).catch(() => tags),
-      fetch("/api/collections").then((r) => r.json()).catch(() => collections),
+      fetch("/api/tags")
+        .then((r) => r.json())
+        .catch(() => tags),
+      fetch("/api/collections")
+        .then((r) => r.json())
+        .catch(() => collections),
     ]);
     if (Array.isArray(tagsRes)) setTags(tagsRes);
     if (Array.isArray(colsRes)) setCollections(colsRes);
@@ -404,7 +417,10 @@ export default function NewRecipePage({ tags: initialTags, collections: initialC
   return (
     <div className="max-w-2xl">
       {error && (
-        <p role="alert" className="mb-8 rounded-[20px] border border-destructive/40 px-5 py-3 text-sm text-destructive">
+        <p
+          role="alert"
+          className="mb-8 rounded-[20px] border border-destructive/40 px-5 py-3 text-sm text-destructive"
+        >
           {error}
         </p>
       )}
@@ -483,7 +499,12 @@ export default function NewRecipePage({ tags: initialTags, collections: initialC
           rows={6}
           className="mt-5 resize-none"
         />
-        <Button onClick={handleImportText} disabled={!pasteText.trim()} variant="outline" className="mt-3">
+        <Button
+          onClick={handleImportText}
+          disabled={!pasteText.trim()}
+          variant="outline"
+          className="mt-3"
+        >
           {t("import.parseRecipe")}
         </Button>
       </section>

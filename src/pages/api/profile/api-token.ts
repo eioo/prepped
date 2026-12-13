@@ -23,14 +23,17 @@ export const POST: APIRoute = async ({ locals }) => {
     .where(eq(users.id, locals.user.id))
     .run();
 
-  return new Response(JSON.stringify({
-    token: apiToken.token,
-    preview: apiToken.preview,
-    createdAt: createdAt.toISOString(),
-    lastUsedAt: null,
-  }), {
-    headers: { "Content-Type": "application/json" },
-  });
+  return new Response(
+    JSON.stringify({
+      token: apiToken.token,
+      preview: apiToken.preview,
+      createdAt: createdAt.toISOString(),
+      lastUsedAt: null,
+    }),
+    {
+      headers: { "Content-Type": "application/json" },
+    },
+  );
 };
 
 export const DELETE: APIRoute = async ({ locals }) => {

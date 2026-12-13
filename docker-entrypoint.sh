@@ -2,7 +2,7 @@
 set -eu
 
 echo "Applying database migrations..."
-node ./scripts/migrate-runtime.mjs
+bun ./scripts/migrate-runtime.mjs
 
 echo "Starting server..."
-exec node ./dist/server/entry.mjs
+exec bun ./dist/server/entry.mjs

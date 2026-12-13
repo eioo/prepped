@@ -8,7 +8,7 @@ const CUPBOARD_GROUP_NAMES = new Set(
   translatedValues("recipe.cupboard").map((value) => value.trim().toLowerCase()),
 );
 
-export function isCupboardGroup(group?: string | null) {
+function isCupboardGroup(group?: string | null) {
   const normalized = group?.trim().toLowerCase();
   if (!normalized) return false;
 

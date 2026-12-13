@@ -35,7 +35,13 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
   const existing = db
     .select()
     .from(collections)
-    .where(and(eq(collections.slug, slug), eq(collections.createdBy, locals.user.id), ne(collections.id, id)))
+    .where(
+      and(
+        eq(collections.slug, slug),
+        eq(collections.createdBy, locals.user.id),
+        ne(collections.id, id),
+      ),
+    )
     .get();
   if (existing) slug = `${slug}-${Date.now()}`;
 

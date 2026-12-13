@@ -26,14 +26,14 @@ function normalizePositiveStepDuration(value: unknown) {
   return value;
 }
 
-export const ingredientSchema = z.object({
+const ingredientSchema = z.object({
   amount: z.string(),
   unit: z.string(),
   name: z.string().min(1),
   group: z.string().optional(),
 });
 
-export const stepSchema = z.object({
+const stepSchema = z.object({
   order: z.number().int().positive(),
   instruction: z.string().min(1),
   duration: z.preprocess(normalizePositiveStepDuration, z.number().int().positive().optional()),
@@ -100,8 +100,6 @@ export const cookLogSchema = z.object({
   cookedAt: z.string().optional(),
 });
 
-export type CookLogInput = z.infer<typeof cookLogSchema>;
-
 export const collectionSchema = z.object({
   name: z.string().min(1).max(200),
   description: z.string().max(2000).optional(),
@@ -109,27 +107,21 @@ export const collectionSchema = z.object({
   sortOrder: z.number().int().optional(),
 });
 
-export type CollectionInput = z.infer<typeof collectionSchema>;
-
 export const copyRecipeSchema = z.object({
   recipeId: z.number().int().positive(),
   collectionIds: z.array(z.number()).optional(),
 });
 
-export type CopyRecipeInput = z.infer<typeof copyRecipeSchema>;
-
 export const favoriteToggleSchema = z.object({
   recipeId: z.number().int().positive(),
 });
 
-export type FavoriteToggleInput = z.infer<typeof favoriteToggleSchema>;
-
-export const recipeCommentSchema = z.object({
-  body: z.string().trim().max(1000).optional(),
-  reaction: z.enum(["fire", "water", "spicy"]).optional(),
-}).refine((value) => !!value.reaction || !!value.body, {
-  message: "Comment or reaction is required",
-  path: ["body"],
-});
-
-export type RecipeCommentInput = z.infer<typeof recipeCommentSchema>;
+export const recipeCommentSchema = z
+  .object({
+    body: z.string().trim().max(1000).optional(),
+    reaction: z.enum(["fire", "water", "spicy"]).optional(),
+  })
+  .refine((value) => !!value.reaction || !!value.body, {
+    message: "Comment or reaction is required",
+    path: ["body"],
+  });

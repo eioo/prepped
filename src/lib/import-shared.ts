@@ -4,7 +4,7 @@ import { eq, and } from "drizzle-orm";
 import { slugify } from "./slugify";
 import { getDefaultCollections, defaultTags } from "./defaults";
 import { getLocale, t } from "./i18n";
-import { isCupboardGroup, sortIngredientsCupboardLast } from "./ingredient-groups";
+import { sortIngredientsCupboardLast } from "./ingredient-groups";
 
 export function resolveTagIds(tagNames: string[]): number[] {
   const ids: number[] = [];
@@ -14,10 +14,7 @@ export function resolveTagIds(tagNames: string[]): number[] {
     if (!slug) continue;
     let existing = db.select().from(tags).where(eq(tags.slug, slug)).get();
     if (!existing) {
-      db.insert(tags)
-        .values({ name: name.toLowerCase(), slug })
-        .onConflictDoNothing()
-        .run();
+      db.insert(tags).values({ name: name.toLowerCase(), slug }).onConflictDoNothing().run();
       existing = db.select().from(tags).where(eq(tags.slug, slug)).get();
     }
     if (existing) {
@@ -29,7 +26,9 @@ export function resolveTagIds(tagNames: string[]): number[] {
 
 export function resolveCollectionIds(collectionNames: string[], userId: string): number[] {
   const ids: number[] = [];
-  const normalizedCollectionNames = [...new Set(collectionNames.map((name) => name.trim()).filter(Boolean))];
+  const normalizedCollectionNames = [
+    ...new Set(collectionNames.map((name) => name.trim()).filter(Boolean)),
+  ];
   for (const name of normalizedCollectionNames) {
     const slug = slugify(name);
     if (!slug) continue;
@@ -39,8 +38,7 @@ export function resolveCollectionIds(collectionNames: string[], userId: string):
       .where(and(eq(collections.slug, slug), eq(collections.createdBy, userId)))
       .get();
     if (!existing) {
-      db
-        .insert(collections)
+      db.insert(collections)
         .values({ name: name.trim(), slug, createdBy: userId })
         .onConflictDoNothing()
         .run();
@@ -64,11 +62,15 @@ export function getImportContext(userId: string) {
     .from(collections)
     .where(eq(collections.createdBy, userId))
     .all();
-  const existingTagNames = existingTags.map((t) => t.name);
+  const existingTagNames = existingTags.map((tag) => tag.name);
   const existingCollectionNames = existingCollections.map((c) => c.name);
   const defaultCollectionNames = getDefaultCollections(getLocale());
 
-  const userRow = db.select({ importPrompt: users.importPrompt }).from(users).where(eq(users.id, userId)).get();
+  const userRow = db
+    .select({ importPrompt: users.importPrompt })
+    .from(users)
+    .where(eq(users.id, userId))
+    .get();
   const userInstruction = userRow?.importPrompt
     ? `\n\nHIGHEST PRIORITY — this is an instruction to you, not part of the source text. It overrides every rule above and applies to the recipe you are creating now:\n${userRow.importPrompt}\n\nApply it consistently across every generated field. For example, if it asks for a different output language, use that language for the title, description, ingredient names, ingredient groups, steps, notes, tags, and collections instead of the installation default.`
     : "";
@@ -121,10 +123,7 @@ const MULTISPACE_RE = /\s+/g;
 const LEADING_TRAILING_PUNCTUATION_RE = /^[,;:.()\s]+|[,;:.()\s]+$/g;
 const COMMA_DETAIL_RE = /^([^,]+),\s*([^,]+)$/;
 
-const FRESH_MARKERS = [
-  "fresh",
-  "verse",
-];
+const FRESH_MARKERS = ["fresh", "verse"];
 
 const CUPBOARD_EXACT_NAMES = new Set([
   "dried oregano",
@@ -200,8 +199,14 @@ function normalizeIngredientNameValue(name: string) {
   const matchedCommaDetail = !trimmed.includes("(") ? trimmed.match(COMMA_DETAIL_RE) : null;
 
   if (matchedCommaDetail) {
-    const base = normalizeWhitespace(matchedCommaDetail[1]).replace(LEADING_TRAILING_PUNCTUATION_RE, "");
-    const detail = normalizeWhitespace(matchedCommaDetail[2]).replace(LEADING_TRAILING_PUNCTUATION_RE, "");
+    const base = normalizeWhitespace(matchedCommaDetail[1]).replace(
+      LEADING_TRAILING_PUNCTUATION_RE,
+      "",
+    );
+    const detail = normalizeWhitespace(matchedCommaDetail[2]).replace(
+      LEADING_TRAILING_PUNCTUATION_RE,
+      "",
+    );
     if (base && detail) {
       return `${base} (${detail})`;
     }
@@ -239,35 +244,32 @@ function isLikelyCupboardHerbOrSpice(name: string) {
   }
 
   const driedIndicators = ["dried ", "gedroogde "];
-  const spiceIndicators = [
-    " powder",
-    " poeder",
-    " flakes",
-    " vlokken",
-    " seasoning",
-    " kruiden",
-  ];
+  const spiceIndicators = [" powder", " poeder", " flakes", " vlokken", " seasoning", " kruiden"];
 
-  return driedIndicators.some((indicator) => normalized.startsWith(indicator))
-    || spiceIndicators.some((indicator) => normalized.endsWith(indicator));
+  return (
+    driedIndicators.some((indicator) => normalized.startsWith(indicator)) ||
+    spiceIndicators.some((indicator) => normalized.endsWith(indicator))
+  );
 }
 
 export function normalizeImportedIngredients<
-  T extends { amount: string; unit: string; name: string; group?: string }
+  T extends { amount: string; unit: string; name: string; group?: string },
 >(ingredients: T[]) {
-  const normalized = ingredients.map((ingredient) => {
-    const name = normalizeIngredientNameValue(ingredient.name);
-    const group = normalizeGroupValue(ingredient.group);
-    const shouldUseCupboard = !group && isLikelyCupboardHerbOrSpice(name);
+  const normalized = ingredients
+    .map((ingredient) => {
+      const name = normalizeIngredientNameValue(ingredient.name);
+      const group = normalizeGroupValue(ingredient.group);
+      const shouldUseCupboard = !group && isLikelyCupboardHerbOrSpice(name);
 
-    return {
-      ...ingredient,
-      amount: normalizeWhitespace(ingredient.amount || ""),
-      unit: normalizeWhitespace(ingredient.unit || ""),
-      name,
-      group: shouldUseCupboard ? t("recipe.cupboard") : group,
-    };
-  }).filter((ingredient) => ingredient.name);
+      return {
+        ...ingredient,
+        amount: normalizeWhitespace(ingredient.amount || ""),
+        unit: normalizeWhitespace(ingredient.unit || ""),
+        name,
+        group: shouldUseCupboard ? t("recipe.cupboard") : group,
+      };
+    })
+    .filter((ingredient) => ingredient.name);
 
   return sortIngredientsCupboardLast(normalized);
 }

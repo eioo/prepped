@@ -41,14 +41,21 @@ const legacyReactionEmoji: Record<Reaction, string> = {
 };
 
 function formatCommentDate(value: string | Date) {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(
+    new Date(value),
+  );
 }
 
 function reactionText(reaction: Reaction) {
   return legacyReactionEmoji[reaction] || "";
 }
 
-export default function RecipeComments({ recipeId, initialComments, canComment, loginHref }: Props) {
+export default function RecipeComments({
+  recipeId,
+  initialComments,
+  canComment,
+  loginHref,
+}: Props) {
   const [comments, setComments] = useState<Comment[]>(initialComments);
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
@@ -154,7 +161,11 @@ export default function RecipeComments({ recipeId, initialComments, canComment, 
               {saving ? t("form.saving") : t("comments.post")}
             </Button>
           </div>
-          {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+          {error && (
+            <p role="alert" className="mt-3 text-sm text-destructive">
+              {error}
+            </p>
+          )}
         </form>
       ) : (
         <a
@@ -186,11 +197,11 @@ export default function RecipeComments({ recipeId, initialComments, canComment, 
                   </time>
                 </p>
                 {comment.reaction && (
-                  <p className="mt-2 text-lg leading-none">
-                    {reactionText(comment.reaction)}
-                  </p>
+                  <p className="mt-2 text-lg leading-none">{reactionText(comment.reaction)}</p>
                 )}
-                {comment.body && <p className="mt-2 whitespace-pre-wrap leading-relaxed">{comment.body}</p>}
+                {comment.body && (
+                  <p className="mt-2 whitespace-pre-wrap leading-relaxed">{comment.body}</p>
+                )}
               </article>
             );
           })}

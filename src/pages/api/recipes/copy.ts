@@ -107,7 +107,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
       if (allowedCollections.length > 0) {
         tx.insert(recipeCollections)
-          .values(allowedCollections.map((collectionId) => ({ recipeId: created.id, collectionId })))
+          .values(
+            allowedCollections.map((collectionId) => ({ recipeId: created.id, collectionId })),
+          )
           .run();
       }
     }

@@ -35,14 +35,16 @@ The app will be available at `http://localhost:4321`.
 
 ## Quick Start without Docker
 
+Requires [Bun](https://bun.sh) 1.4.3 or newer.
+
 ```sh
 git clone <your-repo-url>
 cd prepped
-npm install
+bun install
 cp .env.example .env
 # Edit .env with your settings
-npm run db:migrate      # Apply reviewed database migrations
-npm run dev             # Start at https://prepped.localhost
+bun run db:migrate      # Apply reviewed database migrations
+bun run dev             # Start at https://prepped.localhost
 ```
 
 ### Seed dev data
@@ -50,7 +52,7 @@ npm run dev             # Start at https://prepped.localhost
 Populate the database with test users and sample recipes:
 
 ```sh
-npm run seed
+bun run seed
 ```
 
 This creates 3 users (`chef@test.com`, `maria@test.com`, `james@test.com` — all password `test1234`) with ~12 recipes, cook logs, and cross-user forks.
@@ -58,9 +60,9 @@ This creates 3 users (`chef@test.com`, `maria@test.com`, `james@test.com` — al
 ### Development checks
 
 ```sh
-npm test
-npm run check
-npm run build
+bun test
+bun run check
+bun run build
 ```
 
 The readiness endpoint is available at `/ready`.
@@ -144,9 +146,9 @@ Recommended production migration flow:
 
 ```sh
 cp data/prepped.db data/prepped-$(date +%F-%H%M%S).db
-npm run db:generate
+bun run db:generate
 # review the SQL files in drizzle/
-npm run db:migrate
+bun run db:migrate
 ```
 
 The container no longer runs `drizzle-kit push --force` automatically. Startup now just launches the app; schema changes should be applied explicitly with reviewed Drizzle migrations.
@@ -156,7 +158,7 @@ Avoid `drizzle-kit push --force` against production SQLite databases. Table rebu
 If you already had a running database before `drizzle/` was added to the repo, run this once before your first `db:migrate`:
 
 ```sh
-npm run db:baseline
+bun run db:baseline
 ```
 
 That stamps the current migration history into `__drizzle_migrations` without changing your existing tables or rows.
@@ -165,7 +167,8 @@ That stamps the current migration history into `__drizzle_migrations` without ch
 
 - [Astro](https://astro.build) (SSR, Node.js adapter) + React islands
 - [Shadcn UI](https://ui.shadcn.com) + Tailwind CSS v4
-- [SQLite](https://sqlite.org) (better-sqlite3) + [Drizzle ORM](https://orm.drizzle.team)
+- [Bun](https://bun.sh) runtime + package manager
+- [SQLite](https://sqlite.org) (bun:sqlite) + [Drizzle ORM](https://orm.drizzle.team)
 - [Better Auth](https://better-auth.com) (email/password)
 - [AI SDK](https://sdk.vercel.ai) + [OpenRouter](https://openrouter.ai)
 - [Sharp](https://sharp.pixelplumbing.com) for image processing
@@ -177,7 +180,7 @@ That stamps the current migration history into `__drizzle_migrations` without ch
 Happens when the dev server runs with `NODE_ENV=production`. Clear Vite cache:
 
 ```sh
-npm run dev:clean
+bun run dev:clean
 ```
 
 ### `504 (Outdated Optimize Dep)`
@@ -185,7 +188,7 @@ npm run dev:clean
 Vite's pre-bundled dependency cache is stale. Reset with:
 
 ```sh
-npm run dev:clean
+bun run dev:clean
 ```
 
 ### AI errors (`AI_APICallError`, `401/403`, `429`)
@@ -196,4 +199,9 @@ npm run dev:clean
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
+
+This project is a fork of [marijnbent/prepped](https://github.com/marijnbent/prepped),
+which is MIT licensed. Portions of the code are copyright Marijn Bent; the fork's
+modifications are copyright eioo. The upstream repository does not ship a license
+file, but its README states MIT, and this project is distributed on the same terms.

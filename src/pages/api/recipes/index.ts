@@ -10,7 +10,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const body = await request.json();
   const result = recipeSchema.safeParse(body);
   if (!result.success) {
-    return new Response(JSON.stringify({ error: result.error.flatten(), issues: result.error.issues }), { status: 400 });
+    return new Response(
+      JSON.stringify({ error: result.error.flatten(), issues: result.error.issues }),
+      {
+        status: 400,
+      },
+    );
   }
 
   const recipe = createRecipeForUser(result.data, locals.user.id);

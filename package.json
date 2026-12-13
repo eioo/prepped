@@ -8,9 +8,9 @@
     "bun": ">=1.4.3"
   },
   "scripts": {
-    "dev": "portless prepped bun run watch",
+    "dev": "bun run watch",
     "watch": "NODE_ENV=development astro dev --host 127.0.0.1",
-    "dev:clean": "rm -rf node_modules/.vite && portless prepped bun run watch -- --force",
+    "dev:clean": "rm -rf node_modules/.vite && bun run watch -- --force",
     "build": "astro build",
     "db:baseline": "bun scripts/baseline-drizzle.mjs",
     "db:generate": "drizzle-kit generate",
@@ -70,7 +70,6 @@
     "eslint-plugin-jsx-a11y": "6.10.2",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
-    "portless": "0.19.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3"
   }

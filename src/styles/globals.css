@@ -71,15 +71,36 @@
   --color-ring: #f4f4f0;
 }
 
-html { scroll-behavior: smooth; }
-body { font-size: 16px; line-height: 1.5; }
-*:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; }
+html {
+  scroll-behavior: smooth;
+}
+body {
+  font-size: 16px;
+  line-height: 1.5;
+}
+*:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 3px;
+}
 /* Text fields already darken their border on focus, so the ring sits on it instead of doubling up. */
-:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select):focus-visible { outline-offset: -1px; }
-::selection { background: var(--color-highlight); color: var(--color-highlight-foreground); }
+:where(
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  textarea,
+  select
+):focus-visible {
+  outline-offset: -1px;
+}
+::selection {
+  background: var(--color-highlight);
+  color: var(--color-highlight-foreground);
+}
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

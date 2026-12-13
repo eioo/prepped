@@ -2,16 +2,7 @@ import { useState, useEffect, useMemo, useRef, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getApiErrorMessage } from "@/lib/api-errors";
-import {
-  Minus,
-  Plus,
-  X,
-  ClipboardCopy,
-  Check,
-  Trash2,
-  ChevronDown,
-  Search,
-} from "lucide-react";
+import { Minus, Plus, X, ClipboardCopy, Check, Trash2, ChevronDown, Search } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { scaleAmount } from "@/lib/scale-amount";
 import {
@@ -74,9 +65,12 @@ interface MergedIngredient {
 function mergeIngredients(
   recipes: Recipe[],
   servingsByRecipeId: Map<number, number>,
-  manualItems: ManualShoppingListItem[]
+  manualItems: ManualShoppingListItem[],
 ): MergedIngredient[] {
-  const merged = new Map<string, { amount: number; hasNumeric: boolean; nonNumeric: string[]; unit: string; name: string }>();
+  const merged = new Map<
+    string,
+    { amount: number; hasNumeric: boolean; nonNumeric: string[]; unit: string; name: string }
+  >();
 
   function mergeIngredient(ingredient: Ingredient) {
     const key = `${ingredient.name.toLowerCase()}|${ingredient.unit.toLowerCase()}`;
@@ -140,46 +134,11 @@ function mergeIngredients(
   return result;
 }
 
-function formatListAsText(
-  categories: OrganizedCategory[] | null,
-  merged: MergedIngredient[],
-  pendingManualItems: ManualShoppingListItem[] = []
-): string {
-  const lines: string[] = [t("shopping.title"), "=".repeat(t("shopping.title").length), ""];
-
-  if (categories) {
-    for (const cat of categories) {
-      lines.push(cat.name);
-      for (const item of cat.items) {
-        const parts = [item.amount, item.unit, item.name].filter(Boolean);
-        lines.push(`- ${parts.join(" ")}`);
-      }
-      lines.push("");
-    }
-
-    if (pendingManualItems.length > 0) {
-      lines.push(t("shopping.manualLabel"));
-      for (const item of pendingManualItems) {
-        const parts = [item.amount, item.unit, item.name].filter(Boolean);
-        lines.push(`- ${parts.join(" ")}`);
-      }
-      lines.push("");
-    }
-  } else {
-    for (const item of merged) {
-      const parts = [item.amount, item.unit, item.name].filter(Boolean);
-      lines.push(`- ${parts.join(" ")}`);
-    }
-  }
-
-  return lines.join("\n").trim();
-}
-
 function formatListAsCheckboxes(
   categories: OrganizedCategory[] | null,
   merged: MergedIngredient[],
   checkedItems: Set<string>,
-  pendingManualItems: ManualShoppingListItem[] = []
+  pendingManualItems: ManualShoppingListItem[] = [],
 ): string {
   const lines: string[] = [];
 
@@ -289,11 +248,11 @@ function normalizeIngredientLabel(value: string): string {
 
 function organizedIncludesManualItem(
   categories: OrganizedCategory[],
-  item: ManualShoppingListItem
+  item: ManualShoppingListItem,
 ): boolean {
   const manualName = normalizeIngredientLabel(item.name);
   const manualLabel = normalizeIngredientLabel(
-    [item.amount, item.unit, item.name].filter(Boolean).join(" ")
+    [item.amount, item.unit, item.name].filter(Boolean).join(" "),
   );
 
   return categories.some((category) =>
@@ -304,10 +263,10 @@ function organizedIncludesManualItem(
       }
 
       const organizedLabel = normalizeIngredientLabel(
-        [organizedItem.amount, organizedItem.unit, organizedItem.name].filter(Boolean).join(" ")
+        [organizedItem.amount, organizedItem.unit, organizedItem.name].filter(Boolean).join(" "),
       );
       return organizedLabel === manualLabel;
-    })
+    }),
   );
 }
 
@@ -358,19 +317,18 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
 
   const recipeById = useMemo(
     () => new Map(allRecipes.map((recipe) => [recipe.id, recipe])),
-    [allRecipes]
+    [allRecipes],
   );
 
   const selectedRecipes = useMemo(
     () =>
       listItems
         .filter(
-          (item): item is Extract<ShoppingListItem, { type: "recipe" }> =>
-            item.type === "recipe"
+          (item): item is Extract<ShoppingListItem, { type: "recipe" }> => item.type === "recipe",
         )
         .map((item) => recipeById.get(item.recipeId))
         .filter((r): r is Recipe => !!r),
-    [listItems, recipeById]
+    [listItems, recipeById],
   );
 
   const listItemMap = useMemo(
@@ -378,20 +336,16 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
       new Map(
         listItems
           .filter(
-            (item): item is Extract<ShoppingListItem, { type: "recipe" }> =>
-              item.type === "recipe"
+            (item): item is Extract<ShoppingListItem, { type: "recipe" }> => item.type === "recipe",
           )
-          .map((item) => [item.recipeId, item.servings])
+          .map((item) => [item.recipeId, item.servings]),
       ),
-    [listItems]
+    [listItems],
   );
 
   const manualItems = useMemo(
-    () =>
-      listItems.filter(
-        (item): item is ManualShoppingListItem => item.type === "manual"
-      ),
-    [listItems]
+    () => listItems.filter((item): item is ManualShoppingListItem => item.type === "manual"),
+    [listItems],
   );
 
   const inListSet = useMemo(
@@ -399,17 +353,16 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
       new Set(
         listItems
           .filter(
-            (item): item is Extract<ShoppingListItem, { type: "recipe" }> =>
-              item.type === "recipe"
+            (item): item is Extract<ShoppingListItem, { type: "recipe" }> => item.type === "recipe",
           )
-          .map((item) => item.recipeId)
+          .map((item) => item.recipeId),
       ),
-    [listItems]
+    [listItems],
   );
 
   const merged = useMemo(
     () => mergeIngredients(selectedRecipes, listItemMap, manualItems),
-    [selectedRecipes, listItemMap, manualItems]
+    [selectedRecipes, listItemMap, manualItems],
   );
 
   const pendingManualItems = useMemo(() => {
@@ -430,12 +383,15 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
   const organizedForRecipeSig = useRef<string | null>(null);
   const recipeOnlySignature = useMemo(
     () => listSignature(listItems.filter((i) => i.type === "recipe")),
-    [listItems]
+    [listItems],
   );
   useEffect(() => {
     if (!initializedRef.current) return;
     if (!organized) return;
-    if (organizedForRecipeSig.current !== null && organizedForRecipeSig.current !== recipeOnlySignature) {
+    if (
+      organizedForRecipeSig.current !== null &&
+      organizedForRecipeSig.current !== recipeOnlySignature
+    ) {
       setOrganized(null);
       setOrganizedManualIds(null);
       setCheckedItems(new Set());
@@ -470,7 +426,8 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
       });
     }
     pendingManualItems.forEach((item) => {
-      if (checkedItems.has(`manual-organized-${item.id}`)) checkedNames.push(item.name.toLowerCase());
+      if (checkedItems.has(`manual-organized-${item.id}`))
+        checkedNames.push(item.name.toLowerCase());
     });
 
     try {
@@ -479,7 +436,7 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ingredients: merged, checkedNames }),
       });
-      const data = await res.json().catch(() => null) as OrganizeResponse | null;
+      const data = (await res.json().catch(() => null)) as OrganizeResponse | null;
       if (!res.ok) {
         setOrganizeError(getApiErrorMessage(data, t("shopping.organizeError")));
         return;
@@ -519,7 +476,6 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
-
 
   async function handleClear() {
     if (confirm(t("shopping.clearConfirm"))) {
@@ -562,7 +518,8 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
   }
 
   const sectionTitle = "text-2xl font-medium tracking-tight";
-  const countClass = "ml-2 text-base font-normal tracking-normal text-muted-foreground tabular-nums";
+  const countClass =
+    "ml-2 text-base font-normal tracking-normal text-muted-foreground tabular-nums";
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -616,7 +573,12 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                 <h2 className={sectionTitle}>{t("shopping.ingredients")}</h2>
                 <div className="-mr-2 flex items-center">
-                  <Button variant="ghost" size="sm" onClick={handleCopy} disabled={merged.length === 0}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleCopy}
+                    disabled={merged.length === 0}
+                  >
                     {copied ? <Check /> : <ClipboardCopy />}
                     <span role="status">{copied ? t("shopping.copied") : t("shopping.copy")}</span>
                   </Button>
@@ -647,8 +609,8 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
               {organized ? (
                 <div className="mt-8 space-y-8">
                   {organized.map((category) => {
-                    const checkedInCat = category.items.filter(
-                      (_, i) => checkedItems.has(`${category.name}-${i}`)
+                    const checkedInCat = category.items.filter((_, i) =>
+                      checkedItems.has(`${category.name}-${i}`),
                     ).length;
 
                     return (
@@ -741,15 +703,19 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
                   const servings = listItemMap.get(recipe.id);
                   if (!servings) return null;
                   const imageUrl = recipe.imageUrl
-                    ? (recipe.imageUrl.startsWith("/")
-                        ? `/api/uploads${recipe.imageUrl}`
-                        : recipe.imageUrl)
+                    ? recipe.imageUrl.startsWith("/")
+                      ? `/api/uploads${recipe.imageUrl}`
+                      : recipe.imageUrl
                     : null;
 
                   return (
                     <li key={recipe.id} className="flex items-center gap-4 py-4">
                       {imageUrl ? (
-                        <img src={imageUrl} alt="" className="size-16 shrink-0 rounded-[20px] object-cover" />
+                        <img
+                          src={imageUrl}
+                          alt=""
+                          className="size-16 shrink-0 rounded-[20px] object-cover"
+                        />
                       ) : (
                         <div className="size-16 shrink-0 rounded-[20px] bg-secondary" />
                       )}
@@ -767,12 +733,17 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
                               size="icon-sm"
                               className="size-7"
                               aria-label={t("recipe.fewerServings")}
-                              onClick={() => void updateServings(recipe.id, Math.max(1, servings - 1))}
+                              onClick={() =>
+                                void updateServings(recipe.id, Math.max(1, servings - 1))
+                              }
                               disabled={servings <= 1}
                             >
                               <Minus className="size-3.5" />
                             </Button>
-                            <span className="w-7 text-center text-sm font-medium tabular-nums" aria-live="polite">
+                            <span
+                              className="w-7 text-center text-sm font-medium tabular-nums"
+                              aria-live="polite"
+                            >
                               {servings}
                             </span>
                             <Button
@@ -785,7 +756,9 @@ export default function ShoppingListPage({ recipes: allRecipes, initialState }: 
                               <Plus className="size-3.5" />
                             </Button>
                           </div>
-                          <span className="text-sm text-muted-foreground">{t("shopping.servings")}</span>
+                          <span className="text-sm text-muted-foreground">
+                            {t("shopping.servings")}
+                          </span>
                         </div>
                       </div>
                       <Button

@@ -19,25 +19,93 @@ const CORE_TABLES = [
 const MANAGED_TABLES = [...CORE_TABLES, "shopping_lists", "recipe_comments", "notifications"];
 const CORE_COLUMNS = {
   accounts: [
-    "id", "account_id", "provider_id", "user_id", "access_token", "refresh_token", "id_token",
-    "access_token_expires_at", "refresh_token_expires_at", "scope", "password", "created_at", "updated_at",
+    "id",
+    "account_id",
+    "provider_id",
+    "user_id",
+    "access_token",
+    "refresh_token",
+    "id_token",
+    "access_token_expires_at",
+    "refresh_token_expires_at",
+    "scope",
+    "password",
+    "created_at",
+    "updated_at",
   ],
-  collections: ["id", "name", "slug", "description", "image_url", "sort_order", "created_by", "created_at", "updated_at"],
-  cook_logs: ["id", "recipe_id", "photo_url", "notes", "rating", "cooked_at", "created_by", "created_at"],
+  collections: [
+    "id",
+    "name",
+    "slug",
+    "description",
+    "image_url",
+    "sort_order",
+    "created_by",
+    "created_at",
+    "updated_at",
+  ],
+  cook_logs: [
+    "id",
+    "recipe_id",
+    "photo_url",
+    "notes",
+    "rating",
+    "cooked_at",
+    "created_by",
+    "created_at",
+  ],
   favorites: ["user_id", "recipe_id", "created_at"],
   recipe_collections: ["recipe_id", "collection_id"],
   recipe_tags: ["recipe_id", "tag_id"],
   recipes: [
-    "id", "title", "slug", "description", "ingredients", "cooking_supplies", "steps", "servings",
-    "prep_time", "cook_time", "difficulty", "image_url", "image_provider", "image_author_name",
-    "image_author_url", "image_source_url", "source_url", "video_url", "notes", "is_published",
-    "copied_from", "created_by", "created_at", "updated_at",
+    "id",
+    "title",
+    "slug",
+    "description",
+    "ingredients",
+    "cooking_supplies",
+    "steps",
+    "servings",
+    "prep_time",
+    "cook_time",
+    "difficulty",
+    "image_url",
+    "image_provider",
+    "image_author_name",
+    "image_author_url",
+    "image_source_url",
+    "source_url",
+    "video_url",
+    "notes",
+    "is_published",
+    "copied_from",
+    "created_by",
+    "created_at",
+    "updated_at",
   ],
-  sessions: ["id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id"],
+  sessions: [
+    "id",
+    "expires_at",
+    "token",
+    "created_at",
+    "updated_at",
+    "ip_address",
+    "user_agent",
+    "user_id",
+  ],
   tags: ["id", "name", "slug"],
   users: [
-    "id", "name", "email", "email_verified", "image", "import_prompt", "chat_prompt", "shopping_prompt",
-    "cooking_supplies_expanded_by_default", "created_at", "updated_at",
+    "id",
+    "name",
+    "email",
+    "email_verified",
+    "image",
+    "import_prompt",
+    "chat_prompt",
+    "shopping_prompt",
+    "cooking_supplies_expanded_by_default",
+    "created_at",
+    "updated_at",
   ],
   verifications: ["id", "identifier", "value", "expires_at", "created_at", "updated_at"],
 };
@@ -74,18 +142,29 @@ const API_TOKEN_COLUMNS = [
 
 function tableNames(db) {
   return new Set(
-    db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => row.name),
+    db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+      .all()
+      .map((row) => row.name),
   );
 }
 
 function indexNames(db) {
   return new Set(
-    db.prepare("SELECT name FROM sqlite_master WHERE type = 'index'").all().map((row) => row.name),
+    db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'index'")
+      .all()
+      .map((row) => row.name),
   );
 }
 
 function columnNames(db, table) {
-  return new Set(db.prepare(`PRAGMA table_info(\"${table}\")`).all().map((row) => row.name));
+  return new Set(
+    db
+      .prepare(`PRAGMA table_info("${table}")`)
+      .all()
+      .map((row) => row.name),
+  );
 }
 
 function hasAll(set, values) {
@@ -108,7 +187,9 @@ export function readMigrationEntries(rootDir) {
 
 export function migrationRecordCount(db) {
   const table = db
-    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'")
+    .prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'",
+    )
     .get();
   if (!table) return 0;
   return Number(db.prepare('SELECT COUNT(*) AS count FROM "__drizzle_migrations"').get().count);
@@ -124,17 +205,25 @@ export function legacyBaselineCount(db) {
   const hasManagedSchema = MANAGED_TABLES.some((table) => tables.has(table));
   if (!hasManagedSchema) return 0;
 
-  const coreReady = hasAll(tables, CORE_TABLES)
-    && Object.entries(CORE_COLUMNS).every(([table, columns]) => hasAll(columnNames(db, table), columns))
-    && hasAll(indexes, CORE_INDEXES);
+  const coreReady =
+    hasAll(tables, CORE_TABLES) &&
+    Object.entries(CORE_COLUMNS).every(([table, columns]) =>
+      hasAll(columnNames(db, table), columns),
+    ) &&
+    hasAll(indexes, CORE_INDEXES);
   if (!coreReady) {
-    throw new Error("Legacy database has a partial core schema; refusing to guess its migration state.");
+    throw new Error(
+      "Legacy database has a partial core schema; refusing to guess its migration state.",
+    );
   }
 
   let count = 1;
   const usersColumns = columnNames(db, "users");
   if (!usersColumns.has("dirk_secret_mode_enabled")) {
-    if (tables.has("shopping_lists") || API_TOKEN_COLUMNS.some((column) => usersColumns.has(column))) {
+    if (
+      tables.has("shopping_lists") ||
+      API_TOKEN_COLUMNS.some((column) => usersColumns.has(column))
+    ) {
       throw new Error("Legacy database migrations are not a contiguous prefix.");
     }
     return count;
@@ -148,22 +237,44 @@ export function legacyBaselineCount(db) {
     return count;
   }
   const shoppingColumns = columnNames(db, "shopping_lists");
-  if (!hasAll(shoppingColumns, ["user_id", "items", "organized", "organized_for", "checked", "created_at", "updated_at"])) {
+  if (
+    !hasAll(shoppingColumns, [
+      "user_id",
+      "items",
+      "organized",
+      "organized_for",
+      "checked",
+      "created_at",
+      "updated_at",
+    ])
+  ) {
     throw new Error("Legacy shopping_lists table is incomplete.");
   }
   count = 3;
 
   const presentApiTokenColumns = API_TOKEN_COLUMNS.filter((column) => usersColumns.has(column));
   if (presentApiTokenColumns.length === 0) return count;
-  if (presentApiTokenColumns.length !== API_TOKEN_COLUMNS.length || !indexes.has("users_api_token_hash_unique")) {
+  if (
+    presentApiTokenColumns.length !== API_TOKEN_COLUMNS.length ||
+    !indexes.has("users_api_token_hash_unique")
+  ) {
     throw new Error("Legacy API-token schema is incomplete.");
   }
   count = 4;
 
-  const commentsReady = tables.has("recipe_comments")
-    && hasAll(columnNames(db, "recipe_comments"), ["id", "recipe_id", "author_id", "body", "reaction", "created_at"]);
-  const notificationsReady = tables.has("notifications")
-    && hasAll(columnNames(db, "notifications"), [
+  const commentsReady =
+    tables.has("recipe_comments") &&
+    hasAll(columnNames(db, "recipe_comments"), [
+      "id",
+      "recipe_id",
+      "author_id",
+      "body",
+      "reaction",
+      "created_at",
+    ]);
+  const notificationsReady =
+    tables.has("notifications") &&
+    hasAll(columnNames(db, "notifications"), [
       "id",
       "recipient_id",
       "actor_id",
@@ -173,7 +284,10 @@ export function legacyBaselineCount(db) {
       "read_at",
       "created_at",
     ]);
-  if ((tables.has("recipe_comments") && !commentsReady) || (tables.has("notifications") && !notificationsReady)) {
+  if (
+    (tables.has("recipe_comments") && !commentsReady) ||
+    (tables.has("notifications") && !notificationsReady)
+  ) {
     throw new Error("Legacy comments or notifications schema is incomplete.");
   }
 

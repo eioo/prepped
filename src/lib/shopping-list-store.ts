@@ -167,7 +167,10 @@ export async function addItem(recipeId: number, defaultServings: number) {
 
   setState({
     ...state,
-    items: [...state.items, { type: "recipe", recipeId, servings: Math.max(1, Math.round(defaultServings)) }],
+    items: [
+      ...state.items,
+      { type: "recipe", recipeId, servings: Math.max(1, Math.round(defaultServings)) },
+    ],
   });
   scheduleSave();
 }
@@ -190,7 +193,7 @@ export async function updateServings(recipeId: number, servings: number) {
     items: state.items.map((item) =>
       item.type === "recipe" && item.recipeId === recipeId
         ? { ...item, servings: Math.max(1, Math.round(servings)) }
-        : item
+        : item,
     ),
   });
   scheduleSave();
@@ -229,9 +232,7 @@ export async function clearList() {
 export async function isInList(recipeId: number): Promise<boolean> {
   await ensureShoppingListLoaded();
 
-  return state.items.some(
-    (item) => item.type === "recipe" && item.recipeId === recipeId
-  );
+  return state.items.some((item) => item.type === "recipe" && item.recipeId === recipeId);
 }
 
 export async function addManualItem(name: string, amount = "", unit = "") {

@@ -37,8 +37,10 @@ function dedupeStringArray(values: string[] | undefined) {
 }
 
 function hasLooseDraftFields(input: ApiRecipeCreateInput) {
-  return input.ingredients.some((ingredient) => typeof ingredient === "string")
-    || input.steps.some((step) => typeof step === "string");
+  return (
+    input.ingredients.some((ingredient) => typeof ingredient === "string") ||
+    input.steps.some((step) => typeof step === "string")
+  );
 }
 
 function toStructuredIngredient(value: ApiRecipeCreateInput["ingredients"][number]): Ingredient {
@@ -64,7 +66,10 @@ function coalesceOptionalString(value: string | undefined) {
   return value?.trim() || undefined;
 }
 
-async function enhanceRecipeDraft(input: ApiRecipeCreateInput, userId: string): Promise<RecipeInput> {
+async function enhanceRecipeDraft(
+  input: ApiRecipeCreateInput,
+  userId: string,
+): Promise<RecipeInput> {
   const ctx = getImportContext(userId);
   const importRules = buildImportRules(ctx);
 
@@ -127,7 +132,10 @@ ${JSON.stringify(input).slice(0, 12000)}${ctx.userInstruction}`,
       ]),
       collectionIds: dedupeNumberArray([
         ...(input.collectionIds || []),
-        ...resolveCollectionIds([...(input.collections || []), ...(object.collections || [])], userId),
+        ...resolveCollectionIds(
+          [...(input.collections || []), ...(object.collections || [])],
+          userId,
+        ),
       ]),
     });
   } catch (error) {
@@ -136,7 +144,10 @@ ${JSON.stringify(input).slice(0, 12000)}${ctx.userInstruction}`,
   }
 }
 
-export async function normalizeRecipeCreateInput(input: ApiRecipeCreateInput, userId: string): Promise<RecipeInput> {
+export async function normalizeRecipeCreateInput(
+  input: ApiRecipeCreateInput,
+  userId: string,
+): Promise<RecipeInput> {
   if (input.aiEnhance) {
     return enhanceRecipeDraft(input, userId);
   }
@@ -148,7 +159,9 @@ export async function normalizeRecipeCreateInput(input: ApiRecipeCreateInput, us
   return recipeSchema.parse({
     title: input.title,
     description: coalesceOptionalString(input.description),
-    ingredients: normalizeImportedIngredients(input.ingredients.map((ingredient) => toStructuredIngredient(ingredient))),
+    ingredients: normalizeImportedIngredients(
+      input.ingredients.map((ingredient) => toStructuredIngredient(ingredient)),
+    ),
     cookingSupplies: dedupeStringArray(input.cookingSupplies),
     steps: input.steps.map((step, index) => toStructuredStep(step, index)),
     servings: input.servings,
@@ -164,10 +177,7 @@ export async function normalizeRecipeCreateInput(input: ApiRecipeCreateInput, us
     videoUrl: input.videoUrl,
     notes: coalesceOptionalString(input.notes),
     isPublished: input.isPublished ?? true,
-    tagIds: dedupeNumberArray([
-      ...(input.tagIds || []),
-      ...resolveTagIds(input.tags || []),
-    ]),
+    tagIds: dedupeNumberArray([...(input.tagIds || []), ...resolveTagIds(input.tags || [])]),
     collectionIds: dedupeNumberArray([
       ...(input.collectionIds || []),
       ...resolveCollectionIds(input.collections || [], userId),

@@ -51,9 +51,7 @@ export default function FavoriteButton({ recipeId, initialFavorited }: Props) {
       aria-label={favorited ? t("recipe.unfavorite") : t("recipe.favorite")}
     >
       <Heart
-        className={`w-4 h-4 transition-colors duration-200 ${
-          favorited ? "fill-current" : ""
-        }`}
+        className={`w-4 h-4 transition-colors duration-200 ${favorited ? "fill-current" : ""}`}
       />
       <span className="sr-only">{favorited ? t("recipe.unfavorite") : t("recipe.favorite")}</span>
     </button>

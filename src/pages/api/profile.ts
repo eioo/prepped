@@ -10,9 +10,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   const body = await request.json();
-  const importPrompt = typeof body.importPrompt === "string" ? body.importPrompt.slice(0, 500) : null;
+  const importPrompt =
+    typeof body.importPrompt === "string" ? body.importPrompt.slice(0, 500) : null;
   const chatPrompt = typeof body.chatPrompt === "string" ? body.chatPrompt.slice(0, 500) : null;
-  const shoppingPrompt = typeof body.shoppingPrompt === "string" ? body.shoppingPrompt.slice(0, 500) : null;
+  const shoppingPrompt =
+    typeof body.shoppingPrompt === "string" ? body.shoppingPrompt.slice(0, 500) : null;
   const cookingSuppliesExpandedByDefault = body.cookingSuppliesExpandedByDefault === true;
   const dirkSecretModeEnabled = body.dirkSecretModeEnabled === true;
 

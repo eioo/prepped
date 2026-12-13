@@ -92,7 +92,7 @@ function expandIPv6(ip: string): number[] | null {
   }
 
   if (leftNums.length + rightNums.length > 8) return null;
-  const zeros = new Array(8 - leftNums.length - rightNums.length).fill(0);
+  const zeros = Array.from({ length: 8 - leftNums.length - rightNums.length }, () => 0);
   return [...leftNums, ...zeros, ...rightNums];
 }
 
@@ -193,7 +193,10 @@ export async function assertPublicHttpUrl(input: string | URL): Promise<URL> {
 }
 
 /** Fetch a public URL while validating every redirect target. */
-export async function fetchPublicHttpUrl(input: string | URL, init: RequestInit = {}): Promise<Response> {
+export async function fetchPublicHttpUrl(
+  input: string | URL,
+  init: RequestInit = {},
+): Promise<Response> {
   let url = await assertPublicHttpUrl(input);
 
   for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount += 1) {

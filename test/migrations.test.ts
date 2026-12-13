@@ -29,10 +29,19 @@ test("reviewed migrations create the complete schema", () => {
     migrate(drizzle(sqlite), { migrationsFolder: resolve("drizzle") });
 
     const tables = new Set(
-      (sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as Array<{ name: string }>)
-        .map((row) => row.name),
+      (
+        sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as Array<{
+          name: string;
+        }>
+      ).map((row) => row.name),
     );
-    for (const table of ["recipes", "shopping_lists", "recipe_comments", "notifications", "recipe_flows"]) {
+    for (const table of [
+      "recipes",
+      "shopping_lists",
+      "recipe_comments",
+      "notifications",
+      "recipe_flows",
+    ]) {
       expect(tables.has(table), `missing table: ${table}`).toBe(true);
     }
   });
@@ -53,7 +62,9 @@ test("records a complete legacy schema without replaying migrations", () => {
 test("leaves an absent idempotent migration for Drizzle to apply", () => {
   withTemporaryDatabase((sqlite) => {
     migrate(drizzle(sqlite), { migrationsFolder: resolve("drizzle") });
-    sqlite.exec('DROP TABLE "notifications"; ALTER TABLE "users" DROP COLUMN "locale"; DROP TABLE "__drizzle_migrations"');
+    sqlite.exec(
+      'DROP TABLE "notifications"; ALTER TABLE "users" DROP COLUMN "locale"; DROP TABLE "__drizzle_migrations"',
+    );
 
     const count = legacyBaselineCount(sqlite);
     expect(count).toBe(4);

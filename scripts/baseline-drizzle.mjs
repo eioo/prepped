@@ -36,7 +36,9 @@ try {
   stampLegacyMigrations(db, rootDir, count);
   console.log(`Drizzle baseline complete: stamped ${count} migration(s) in ${dbPath}`);
   if (count < entries.length) {
-    console.log(`Run bun run db:migrate to apply ${entries.length - count} remaining migration(s).`);
+    console.log(
+      `Run bun run db:migrate to apply ${entries.length - count} remaining migration(s).`,
+    );
   }
 } finally {
   db.close();

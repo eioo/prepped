@@ -64,7 +64,10 @@ export async function getUserFromApiToken(request: Request): Promise<AppUser | n
   return user;
 }
 
-export async function getRequestUser(request: Request, locals: App.Locals): Promise<AppUser | null> {
+export async function getRequestUser(
+  request: Request,
+  locals: App.Locals,
+): Promise<AppUser | null> {
   if (locals.user) return locals.user;
   return getUserFromApiToken(request);
 }

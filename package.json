@@ -20,6 +20,12 @@
     "check:types": "astro check",
     "check:client-boundaries": "bun scripts/check-client-boundaries.mjs",
     "test": "bun test --no-env-file test",
+    "lint": "bun run lint:code && bun run lint:astro",
+    "lint:code": "oxlint src test scripts",
+    "lint:astro": "eslint .",
+    "lint:fix": "oxlint --fix src test scripts && eslint . --fix",
+    "fmt": "oxfmt src test scripts",
+    "fmt:check": "oxfmt --check src test scripts",
     "preview": "astro preview",
     "astro": "astro",
     "seed": "bun scripts/seed-test-user.ts"
@@ -53,12 +59,19 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@astrojs/compiler-rs": "^0.6.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/bun": "^1.4.3",
     "@types/jsdom": "^30.0.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
+    "@typescript-eslint/parser": "8.75.0",
     "drizzle-kit": "^0.31.10",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3"
   }

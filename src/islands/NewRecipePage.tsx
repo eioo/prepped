@@ -32,7 +32,7 @@ function isUrlImportMode(value: unknown): value is UrlImportMode {
 
 async function readError(response: Response, fallback: string): Promise<ImportApiError> {
   try {
-    const data = await response.json() as { error?: unknown; code?: unknown; nextMode?: unknown };
+    const data = (await response.json()) as { error?: unknown; code?: unknown; nextMode?: unknown };
     if (typeof data.error === "string" && data.error.trim().length > 0) {
       return {
         message: data.error,
@@ -71,7 +71,11 @@ function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
-function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit, timeoutMs = PHOTO_UPLOAD_TIMEOUT_MS) {
+function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit,
+  timeoutMs = PHOTO_UPLOAD_TIMEOUT_MS,
+) {
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
 
@@ -149,11 +153,14 @@ async function normalizePhotosForUpload(files: File[]) {
   return Promise.all(files.map((file) => normalizePhotoForUpload(file)));
 }
 
-export default function NewRecipePage({ tags: initialTags, collections: initialCollections }: Props) {
+export default function NewRecipePage({
+  tags: initialTags,
+  collections: initialCollections,
+}: Props) {
   const [mode, setMode] = useState<Mode>("choose");
   const [url, setUrl] = useState("");
   const [pasteText, setPasteText] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [imported, setImported] = useState<any>(null);
   const [tags, setTags] = useState(initialTags);
@@ -319,8 +326,12 @@ export default function NewRecipePage({ tags: initialTags, collections: initialC
 
   async function refreshTagsCollections() {
     const [tagsRes, colsRes] = await Promise.all([
-      fetch("/api/tags").then((r) => r.json()).catch(() => tags),
-      fetch("/api/collections").then((r) => r.json()).catch(() => collections),
+      fetch("/api/tags")
+        .then((r) => r.json())
+        .catch(() => tags),
+      fetch("/api/collections")
+        .then((r) => r.json())
+        .catch(() => collections),
     ]);
     if (Array.isArray(tagsRes)) setTags(tagsRes);
     if (Array.isArray(colsRes)) setCollections(colsRes);
@@ -404,7 +415,10 @@ export default function NewRecipePage({ tags: initialTags, collections: initialC
   return (
     <div className="max-w-2xl">
       {error && (
-        <p role="alert" className="mb-8 rounded-[20px] border border-destructive/40 px-5 py-3 text-sm text-destructive">
+        <p
+          role="alert"
+          className="mb-8 rounded-[20px] border border-destructive/40 px-5 py-3 text-sm text-destructive"
+        >
           {error}
         </p>
       )}
@@ -483,7 +497,12 @@ export default function NewRecipePage({ tags: initialTags, collections: initialC
           rows={6}
           className="mt-5 resize-none"
         />
-        <Button onClick={handleImportText} disabled={!pasteText.trim()} variant="outline" className="mt-3">
+        <Button
+          onClick={handleImportText}
+          disabled={!pasteText.trim()}
+          variant="outline"
+          className="mt-3"
+        >
           {t("import.parseRecipe")}
         </Button>
       </section>

@@ -18,11 +18,14 @@ export function runRecipeFlowJob(key: string, generate: () => Promise<RecipeFlow
   const job = new Promise<RecipeFlow>((resolve, reject) => {
     waiting.push(() => {
       active++;
-      Promise.resolve().then(generate).finally(() => {
-        active--;
-        pending.delete(key);
-        drain();
-      }).then(resolve, reject);
+      Promise.resolve()
+        .then(generate)
+        .finally(() => {
+          active--;
+          pending.delete(key);
+          drain();
+        })
+        .then(resolve, reject);
     });
   });
   pending.set(key, job);

@@ -27,7 +27,11 @@ function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
-function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit, timeoutMs = IMAGE_UPLOAD_TIMEOUT_MS) {
+function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit,
+  timeoutMs = IMAGE_UPLOAD_TIMEOUT_MS,
+) {
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
 
@@ -38,7 +42,7 @@ function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit, timeoutMs
 
 async function readErrorMessage(response: Response) {
   try {
-    const data = await response.json() as { error?: unknown };
+    const data = (await response.json()) as { error?: unknown };
     if (typeof data.error === "string" && data.error.trim()) {
       return data.error;
     }
@@ -173,11 +177,7 @@ export default function ImageUpload({ value, onChange, subdir = "recipes" }: Pro
     if (file) uploadFile(file);
   }
 
-  const imageUrl = value
-    ? value.startsWith("/")
-      ? `/api/uploads${value}`
-      : value
-    : null;
+  const imageUrl = value ? (value.startsWith("/") ? `/api/uploads${value}` : value) : null;
 
   return (
     <div className="space-y-2">
@@ -221,9 +221,7 @@ export default function ImageUpload({ value, onChange, subdir = "recipes" }: Pro
           ) : (
             <>
               <ImageIcon className="h-6 w-6 mx-auto mb-3" />
-              <span className="block text-sm font-medium">
-                {t("upload.dropHint")}
-              </span>
+              <span className="block text-sm font-medium">{t("upload.dropHint")}</span>
               <span className="block text-sm text-muted-foreground mt-1">
                 {t("upload.fileTypes")}
               </span>

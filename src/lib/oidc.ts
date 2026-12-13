@@ -27,13 +27,24 @@ type Provider = {
 let provider: Promise<Provider> | null = null;
 
 function discover(issuer: string): Promise<Provider> {
-  provider ??= fetch(`${issuer}/.well-known/openid-configuration`, { signal: AbortSignal.timeout(10_000) })
+  provider ??= fetch(`${issuer}/.well-known/openid-configuration`, {
+    signal: AbortSignal.timeout(10_000),
+  })
     .then(async (response) => {
       if (!response.ok) throw new Error(`OIDC discovery failed with ${response.status}`);
-      const document = (await response.json()) as { end_session_endpoint?: unknown; jwks_uri?: unknown };
+      const document = (await response.json()) as {
+        end_session_endpoint?: unknown;
+        jwks_uri?: unknown;
+      };
       return {
-        endSession: typeof document.end_session_endpoint === "string" ? document.end_session_endpoint : undefined,
-        keys: typeof document.jwks_uri === "string" ? createRemoteJWKSet(new URL(document.jwks_uri)) : undefined,
+        endSession:
+          typeof document.end_session_endpoint === "string"
+            ? document.end_session_endpoint
+            : undefined,
+        keys:
+          typeof document.jwks_uri === "string"
+            ? createRemoteJWKSet(new URL(document.jwks_uri))
+            : undefined,
       };
     })
     .catch((error: unknown) => {
@@ -43,9 +54,15 @@ function discover(issuer: string): Promise<Provider> {
   return provider;
 }
 
-export async function providerLogoutUrl(idToken: string | undefined, returnTo: string): Promise<string | null> {
+export async function providerLogoutUrl(
+  idToken: string | undefined,
+  returnTo: string,
+): Promise<string | null> {
   if (!oidc) return null;
-  const endSession = await discover(oidc.issuer).then((found) => found.endSession, () => undefined);
+  const endSession = await discover(oidc.issuer).then(
+    (found) => found.endSession,
+    () => undefined,
+  );
   if (!endSession) return null;
 
   const url = new URL(endSession);
@@ -60,7 +77,10 @@ export async function readLogoutToken(token: string): Promise<string | null> {
   try {
     const { keys } = await discover(oidc.issuer);
     if (!keys) return null;
-    const { payload } = await jwtVerify(token, keys, { issuer: oidc.issuer, audience: oidc.clientId });
+    const { payload } = await jwtVerify(token, keys, {
+      issuer: oidc.issuer,
+      audience: oidc.clientId,
+    });
     const events = payload.events;
     const isLogout = typeof events === "object" && events !== null && LOGOUT_EVENT in events;
     return isLogout && payload.nonce === undefined && payload.sub ? payload.sub : null;

@@ -1,12 +1,7 @@
 import { useState, useEffect } from "react";
 import { ShoppingBasket, Check } from "lucide-react";
 import { t } from "@/lib/i18n";
-import {
-  addItem,
-  ensureShoppingListLoaded,
-  getList,
-  removeItem,
-} from "@/lib/shopping-list-store";
+import { addItem, ensureShoppingListLoaded, getList, removeItem } from "@/lib/shopping-list-store";
 
 interface Props {
   recipeId: number;
@@ -21,9 +16,7 @@ export default function AddToShoppingListButton({ recipeId, defaultServings, sho
 
   useEffect(() => {
     function sync() {
-      setInList(
-        getList().some((item) => item.type === "recipe" && item.recipeId === recipeId)
-      );
+      setInList(getList().some((item) => item.type === "recipe" && item.recipeId === recipeId));
     }
 
     void ensureShoppingListLoaded().then(() => {
@@ -95,7 +88,9 @@ export default function AddToShoppingListButton({ recipeId, defaultServings, sho
       disabled={!isReady || isSaving}
     >
       <ShoppingBasket className={`w-4 h-4 ${inList ? "fill-current/20" : ""}`} />
-      <span className="sr-only">{inList ? t("shopping.removeFromList") : t("shopping.addToList")}</span>
+      <span className="sr-only">
+        {inList ? t("shopping.removeFromList") : t("shopping.addToList")}
+      </span>
     </button>
   );
 }

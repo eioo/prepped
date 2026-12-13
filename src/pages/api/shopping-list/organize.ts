@@ -18,20 +18,22 @@ const organizeOutputSchema = z.object({
           unit: z.string(),
           name: z.string(),
           checked: z.boolean(),
-        })
+        }),
       ),
-    })
+    }),
   ),
 });
 
 const organizeInputSchema = z.object({
-  ingredients: z.array(
-    z.object({
-      amount: z.string(),
-      unit: z.string(),
-      name: z.string().min(1),
-    })
-  ).min(1),
+  ingredients: z
+    .array(
+      z.object({
+        amount: z.string(),
+        unit: z.string(),
+        name: z.string().min(1),
+      }),
+    )
+    .min(1),
   checkedNames: z.array(z.string()).optional(),
 });
 
@@ -89,7 +91,7 @@ CRITICAL RULES:
 
 Ingredients:
 ${ingredientList}${userInstruction}`,
-      })
+      }),
     );
 
     return new Response(JSON.stringify(result), {
@@ -102,12 +104,9 @@ ${ingredientList}${userInstruction}`,
       details: normalized.details,
     });
 
-    return new Response(
-      JSON.stringify({ error: normalized.message, code: normalized.code }),
-      {
-        status: normalized.status,
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    return new Response(JSON.stringify({ error: normalized.message, code: normalized.code }), {
+      status: normalized.status,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 };

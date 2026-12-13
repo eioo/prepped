@@ -12,9 +12,11 @@ bun run preview      # Preview production build
 bun run db:push      # Sync schema changes to SQLite (no migrations)
 bun test             # Run the test suite
 bun run check        # Type-check and verify client boundaries
+bun run lint         # Oxlint for code, ESLint for .astro templates
+bun run fmt:check    # Oxfmt check for non-Astro files
 ```
 
-Tests run with `bun test` (files in `test/`). No linter is configured.
+Tests run with `bun test` (files in `test/`). Linting is split: Oxlint for code, ESLint for `.astro` templates; Oxfmt formats non-Astro files.
 
 ## Architecture
 
@@ -41,3 +43,4 @@ Tests run with `bun test` (files in `test/`). No linter is configured.
 - Tailwind CSS v4 using the Vite plugin (not PostCSS) — theme tokens defined in `src/styles/globals.css` with `@theme inline`
 - Database is synchronous (bun:sqlite) — no async needed for queries
 - Slugs are auto-generated from titles; duplicates get a timestamp suffix
+- Linting/formatting: **Oxlint + Oxfmt** handle TS/TSX/JS/CSS; **ESLint + eslint-plugin-astro** handles `.astro` only. Oxlint/Oxfmt must ignore `*.astro`.

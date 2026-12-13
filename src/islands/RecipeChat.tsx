@@ -40,10 +40,7 @@ function formatText(text: string) {
   });
 }
 
-function MessageList({ messages, isLoading }: {
-  messages: ChatMessage[];
-  isLoading: boolean;
-}) {
+function MessageList({ messages, isLoading }: { messages: ChatMessage[]; isLoading: boolean }) {
   return (
     <>
       {messages.map((message) => (
@@ -61,11 +58,21 @@ function MessageList({ messages, isLoading }: {
         </div>
       ))}
       {isLoading && messages[messages.length - 1]?.role === "user" && (
-        <div className="chat-message flex justify-start" role="status" aria-label={t("common.loading")}>
+        <div
+          className="chat-message flex justify-start"
+          role="status"
+          aria-label={t("common.loading")}
+        >
           <div className="flex items-center gap-1.5 rounded-[20px] bg-secondary px-4 py-3.5">
             <span className="chat-typing-dot size-1.5 rounded-full bg-muted-foreground" />
-            <span className="chat-typing-dot size-1.5 rounded-full bg-muted-foreground" style={{ animationDelay: "0.2s" }} />
-            <span className="chat-typing-dot size-1.5 rounded-full bg-muted-foreground" style={{ animationDelay: "0.4s" }} />
+            <span
+              className="chat-typing-dot size-1.5 rounded-full bg-muted-foreground"
+              style={{ animationDelay: "0.2s" }}
+            />
+            <span
+              className="chat-typing-dot size-1.5 rounded-full bg-muted-foreground"
+              style={{ animationDelay: "0.4s" }}
+            />
           </div>
         </div>
       )}
@@ -115,7 +122,7 @@ export default function RecipeChat({ recipeId, title, placeholder }: Props) {
       if (!response.ok) {
         let apiError = t("chat.errorGenerate");
         try {
-          const errorBody = await response.json() as { error?: unknown };
+          const errorBody = (await response.json()) as { error?: unknown };
           if (typeof errorBody.error === "string" && errorBody.error.trim().length > 0) {
             apiError = errorBody.error;
           }
@@ -134,13 +141,14 @@ export default function RecipeChat({ recipeId, title, placeholder }: Props) {
           ? (data as { text: string }).text
           : t("chat.errorGenerate");
 
-      setMessages((prev) => [...prev, { id: createId(), role: "assistant", content: assistantText }]);
-    } catch (error) {
-      const message = error instanceof Error && error.message ? error.message : t("chat.errorGeneral");
       setMessages((prev) => [
         ...prev,
-        { id: createId(), role: "assistant", content: message },
+        { id: createId(), role: "assistant", content: assistantText },
       ]);
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message ? error.message : t("chat.errorGeneral");
+      setMessages((prev) => [...prev, { id: createId(), role: "assistant", content: message }]);
     } finally {
       setIsLoading(false);
     }
@@ -168,7 +176,12 @@ export default function RecipeChat({ recipeId, title, placeholder }: Props) {
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-medium tracking-tight">{title}</h2>
           <div className="-mr-2 flex items-center">
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground hover:text-foreground"
+              asChild
+            >
               <a href="/profile" aria-label={t("profile.title")} title={t("profile.title")}>
                 <Settings />
               </a>
@@ -220,9 +233,7 @@ export default function RecipeChat({ recipeId, title, placeholder }: Props) {
         <DialogContent className="flex h-[80dvh] max-w-2xl flex-col gap-0 overflow-hidden p-0">
           <DialogHeader className="shrink-0 border-b border-border px-6 py-5">
             <DialogTitle>{title}</DialogTitle>
-            <DialogDescription className="sr-only">
-              {t("chat.dialogDesc")}
-            </DialogDescription>
+            <DialogDescription className="sr-only">{t("chat.dialogDesc")}</DialogDescription>
           </DialogHeader>
 
           <div className="flex-1 space-y-2 overflow-y-auto px-6 py-5">
@@ -230,7 +241,10 @@ export default function RecipeChat({ recipeId, title, placeholder }: Props) {
             <MessageList messages={messages} isLoading={isLoading} />
           </div>
 
-          <form onSubmit={handleSubmit} className="flex shrink-0 gap-2 border-t border-border px-6 py-4">
+          <form
+            onSubmit={handleSubmit}
+            className="flex shrink-0 gap-2 border-t border-border px-6 py-4"
+          >
             <Input
               ref={dialogInputRef}
               value={input}

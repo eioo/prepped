@@ -68,18 +68,19 @@ export default function RecipeSearch({
         (r) =>
           r.title.toLowerCase().includes(q) ||
           r.description?.toLowerCase().includes(q) ||
-          r.createdByName?.toLowerCase().includes(q)
+          r.createdByName?.toLowerCase().includes(q),
       )
     : recipes;
 
-  const filteredCommunity = q && communityRecipes.length > 0
-    ? communityRecipes.filter(
-        (r) =>
-          r.title.toLowerCase().includes(q) ||
-          r.description?.toLowerCase().includes(q) ||
-          r.authorName?.toLowerCase().includes(q)
-      )
-    : [];
+  const filteredCommunity =
+    q && communityRecipes.length > 0
+      ? communityRecipes.filter(
+          (r) =>
+            r.title.toLowerCase().includes(q) ||
+            r.description?.toLowerCase().includes(q) ||
+            r.authorName?.toLowerCase().includes(q),
+        )
+      : [];
 
   const difficultyLabel = (d: string) => {
     if (d === "easy") return t("recipe.easy");
@@ -106,7 +107,11 @@ export default function RecipeSearch({
     return recipe.forkSlug ? t("recipe.alreadyForked") : t("recipe.savedBadge");
   };
 
-  function tile(recipe: Recipe | CommunityRecipe, href: string, extra: (string | null | undefined)[]) {
+  function tile(
+    recipe: Recipe | CommunityRecipe,
+    href: string,
+    extra: (string | null | undefined)[],
+  ) {
     const totalTime = (recipe.prepTime || 0) + (recipe.cookTime || 0);
     const meta = [
       totalTime > 0 && formatStepDuration(totalTime, minutesLabel, hoursLabel),
@@ -121,7 +126,9 @@ export default function RecipeSearch({
         <div className="aspect-[4/3] overflow-hidden rounded-[20px] bg-secondary">
           {recipe.imageUrl && (
             <img
-              src={recipe.imageUrl.startsWith("/") ? `/api/uploads${recipe.imageUrl}` : recipe.imageUrl}
+              src={
+                recipe.imageUrl.startsWith("/") ? `/api/uploads${recipe.imageUrl}` : recipe.imageUrl
+              }
               alt={recipe.title}
               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               loading="lazy"
@@ -166,16 +173,20 @@ export default function RecipeSearch({
           {filtered.length > 0 && (
             <div className={gridClass}>
               {filtered.map((recipe) =>
-                tile(recipe, getRecipeHref(recipe), [recipe.createdByName, savedLabel(recipe)])
+                tile(recipe, getRecipeHref(recipe), [recipe.createdByName, savedLabel(recipe)]),
               )}
             </div>
           )}
           {filteredCommunity.length > 0 && (
             <section className="mt-16">
-              <h2 className="text-2xl font-medium tracking-tight mb-6">{t("recipe.communityResults")}</h2>
+              <h2 className="text-2xl font-medium tracking-tight mb-6">
+                {t("recipe.communityResults")}
+              </h2>
               <div className={gridClass}>
                 {filteredCommunity.map((recipe) =>
-                  tile(recipe, `/users/${recipe.createdBy}/recipes/${recipe.slug}`, [recipe.authorName])
+                  tile(recipe, `/users/${recipe.createdBy}/recipes/${recipe.slug}`, [
+                    recipe.authorName,
+                  ]),
                 )}
               </div>
             </section>

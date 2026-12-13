@@ -1,11 +1,13 @@
 const nl = {
   "recipeFlow.title": "Kookschema",
   "recipeFlow.loading": "Het kookschema wordt gemaakt…",
-  "recipeFlow.loadingHint": "Dit gebeurt automatisch op de achtergrond. Je kunt de stappen hieronder alvast volgen.",
+  "recipeFlow.loadingHint":
+    "Dit gebeurt automatisch op de achtergrond. Je kunt de stappen hieronder alvast volgen.",
   "recipeFlow.error": "Het kookschema kon niet worden geladen.",
   "recipeFlow.staleError": "Dit recept is gewijzigd. Herlaad de pagina voor de nieuwste versie.",
   "recipeFlow.busyError": "Probeer het over een paar minuten opnieuw.",
-  "recipeFlow.unverifiedError": "Er kon geen betrouwbaar schema worden gemaakt. Volg de oorspronkelijke stappen hieronder.",
+  "recipeFlow.unverifiedError":
+    "Er kon geen betrouwbaar schema worden gemaakt. Volg de oorspronkelijke stappen hieronder.",
   "recipeFlow.tooLargeError": "Dit recept is te lang voor een kookschema.",
   "recipeFlow.retry": "Opnieuw proberen",
   "recipeFlow.signIn": "Log in om dit kookschema te maken.",
@@ -15,7 +17,8 @@ const nl = {
   "recipeFlow.total": "{amount} in totaal",
   "recipeFlow.fromEarlier": "uit ‘{label}’",
   "recipeFlow.fullStep": "Volledige stap {n}",
-  "recipeFlow.scaledNote": "De totale hoeveelheden zijn voor {servings} personen. De tekst en deelhoeveelheden blijven zoals beschreven voor {original}.",
+  "recipeFlow.scaledNote":
+    "De totale hoeveelheden zijn voor {servings} personen. De tekst en deelhoeveelheden blijven zoals beschreven voor {original}.",
 
   // Site
   "site.title": "Prepped",
@@ -45,7 +48,8 @@ const nl = {
   "home.communityDesc": "Recepten van andere koks",
   "home.allMembers": "Alle leden",
   "home.heroBadge": "Jouw recepten, jouw community",
-  "home.heroDesc": "Een plek om recepten te verzamelen, te koken en te delen met mensen die je vertrouwt.",
+  "home.heroDesc":
+    "Een plek om recepten te verzamelen, te koken en te delen met mensen die je vertrouwt.",
   "home.getStarted": "Aan de slag",
   "home.members": "Leden",
   "home.cooked": "Gekookt",
@@ -126,13 +130,15 @@ const nl = {
   "recipe.savedBadge": "Opgeslagen",
   "recipe.communityResults": "Community",
   "recipe.coverSearchTitle": "Of zoek online naar een omslagfoto",
-  "recipe.coverSearchHelper": "Tip: zoek op Engelse gerechtnamen voor de beste Unsplash-resultaten.",
+  "recipe.coverSearchHelper":
+    "Tip: zoek op Engelse gerechtnamen voor de beste Unsplash-resultaten.",
   "recipe.coverSearchPlaceholder": "Zoek omslagfoto's...",
   "recipe.coverSearchButton": "Zoeken",
   "recipe.coverSearchLoading": "Zoeken...",
   "recipe.coverSearchSelect": "Gebruik deze foto",
   "recipe.coverSearchSelected": "Geselecteerd",
-  "recipe.coverSearchNoResults": "Geen omslagfoto's gevonden. Probeer een andere Engelse gerechtnaam.",
+  "recipe.coverSearchNoResults":
+    "Geen omslagfoto's gevonden. Probeer een andere Engelse gerechtnaam.",
   "recipe.coverSearchError": "Kon nu geen omslagfoto's laden.",
   "recipe.coverSearchEmptyQuery": "Vul een gerechtnaam in om Unsplash te doorzoeken.",
   "recipe.coverPhotoBy": "Foto door",
@@ -150,8 +156,10 @@ const nl = {
   "import.photosSelected": "foto's geselecteerd",
   "import.importing": "Recept importeren en structureren...",
   "import.progressDirect": "Directe website-import proberen...",
-  "import.progressBrowser": "Website blokkeerde directe toegang. Opnieuw proberen met browser-rendering...",
-  "import.progressBrowserAdvanced": "Opnieuw proberen met geavanceerde paginarendering (dit kan langer duren)...",
+  "import.progressBrowser":
+    "Website blokkeerde directe toegang. Opnieuw proberen met browser-rendering...",
+  "import.progressBrowserAdvanced":
+    "Opnieuw proberen met geavanceerde paginarendering (dit kan langer duren)...",
   "import.reviewMessage": "Recept geïmporteerd. Bekijk en bewerk hieronder voor het opslaan.",
   "import.startOver": "Opnieuw beginnen",
   "import.backToOptions": "Terug naar importopties",
@@ -160,7 +168,8 @@ const nl = {
   "import.import": "Importeren",
   "import.pasteText": "Plak recepttekst",
   "import.pasteTextDesc": "Plak recepttekst en wij structureren het voor je",
-  "import.pasteTextPlaceholder": "Plak hier een recept...\n\nIngrediënten:\n- 200g bloem\n- 100g suiker\n...\n\nStappen:\n1. Verwarm de oven voor...",
+  "import.pasteTextPlaceholder":
+    "Plak hier een recept...\n\nIngrediënten:\n- 200g bloem\n- 100g suiker\n...\n\nStappen:\n1. Verwarm de oven voor...",
   "import.parseRecipe": "Recept verwerken",
   "import.fromPhotoDesc": "Maak een foto van een kookboekpagina of upload een afbeelding",
   "import.upload": "Uploaden",
@@ -170,7 +179,8 @@ const nl = {
   "import.errorImport": "Importeren mislukt",
   "import.errorParse": "Recept verwerken mislukt",
   "import.errorPhoto": "Recept uit foto halen mislukt",
-  "import.errorTimeout": "Import duurde te lang. Probeer opnieuw met duidelijkere of kleinere foto's.",
+  "import.errorTimeout":
+    "Import duurde te lang. Probeer opnieuw met duidelijkere of kleinere foto's.",
   "import.errorTooManyPhotos": "Upload maximaal 5 foto's",
   "import.errorImportRecipe": "Recept importeren mislukt",
 
@@ -264,7 +274,8 @@ const nl = {
   "auth.signInLink": "Inloggen",
   "auth.registerLink": "Registreren",
   "auth.errorAuth": "Authenticatie mislukt",
-  "auth.errorSso": "Inloggen via single sign-on is mislukt. Probeer het opnieuw of gebruik je wachtwoord.",
+  "auth.errorSso":
+    "Inloggen via single sign-on is mislukt. Probeer het opnieuw of gebruik je wachtwoord.",
   "auth.ssoButton": "Inloggen via single sign-on",
   "auth.errorInvite": "Ongeldige uitnodigingscode",
   "auth.errorRegister": "Registratie mislukt",
@@ -392,12 +403,15 @@ const nl = {
   "profile.chatPromptDesc": "Aangepaste instructies voor de receptchat-assistent",
   "profile.chatPromptPlaceholder": "bijv. Antwoord altijd in het Nederlands",
   "profile.shoppingPrompt": "Boodschappenlijst-instructies",
-  "profile.shoppingPromptDesc": "Aangepaste instructies voor AI bij het organiseren van je boodschappenlijst",
-  "profile.shoppingPromptPlaceholder": "bijv. Gebruik Nederlandse categorienamen, groepeer op winkelindeling",
+  "profile.shoppingPromptDesc":
+    "Aangepaste instructies voor AI bij het organiseren van je boodschappenlijst",
+  "profile.shoppingPromptPlaceholder":
+    "bijv. Gebruik Nederlandse categorienamen, groepeer op winkelindeling",
   "profile.groupPrompts": "Prompts",
   "profile.groupOther": "Overig",
   "profile.language": "Taal",
-  "profile.languageDesc": "Kies de taal die de app gebruikt. Wijzigingen worden toegepast na opslaan.",
+  "profile.languageDesc":
+    "Kies de taal die de app gebruikt. Wijzigingen worden toegepast na opslaan.",
   "profile.apiToken": "API-token",
   "profile.apiTokenDesc": "Gebruik deze token om recepten te maken vanuit externe tools en LLM's.",
   "profile.apiDocs": "API-documentatie",
@@ -412,9 +426,11 @@ const nl = {
   "profile.regenerateToken": "Token opnieuw maken",
   "profile.revokeToken": "Token intrekken",
   "profile.cookingSuppliesExpandedByDefault": "Anne's geheime instelling",
-  "profile.cookingSuppliesExpandedByDefaultDesc": "Als dit aan staat, begint de sectie met kookbenodigdheden uitgeklapt op receptpagina's.",
+  "profile.cookingSuppliesExpandedByDefaultDesc":
+    "Als dit aan staat, begint de sectie met kookbenodigdheden uitgeklapt op receptpagina's.",
   "profile.dirkSecretModeEnabled": "Dirks geheime instelling",
-  "profile.dirkSecretModeEnabledDesc": "Voegt aan elke ingredi\u00ebntenlijst een schepje liefde toe en sluit elk recept af met een lieve laatste stap.",
+  "profile.dirkSecretModeEnabledDesc":
+    "Voegt aan elke ingredi\u00ebntenlijst een schepje liefde toe en sluit elk recept af met een lieve laatste stap.",
   "profile.saved": "Opgeslagen",
   "profile.customizeHint": "AI aanpassen in {link}",
 } as const;

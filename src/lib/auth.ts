@@ -11,10 +11,22 @@ import { seedUserDefaults } from "./seed";
 const day = 60 * 60 * 24;
 
 function adoptNameOnlyAccount(profile: Record<string, unknown>): void {
-  if (typeof profile.email !== "string" || profile.email_verified !== true || typeof profile.name !== "string") return;
+  if (
+    typeof profile.email !== "string" ||
+    profile.email_verified !== true ||
+    typeof profile.name !== "string"
+  )
+    return;
   const email = profile.email.trim().toLowerCase();
   const { users } = schema;
-  if (db.select({ id: users.id }).from(users).where(sql`lower(${users.email}) = ${email}`).get()) return;
+  if (
+    db
+      .select({ id: users.id })
+      .from(users)
+      .where(sql`lower(${users.email}) = ${email}`)
+      .get()
+  )
+    return;
 
   const fullName = profile.name.trim().toLowerCase();
   for (const name of new Set([fullName, fullName.split(/\s+/)[0]])) {
@@ -24,7 +36,10 @@ function adoptNameOnlyAccount(profile: Record<string, unknown>): void {
       .where(sql`lower(${users.name}) = ${name} and ${users.email} like '%@family.local'`)
       .all();
     if (matches.length !== 1) continue;
-    db.update(users).set({ email, emailVerified: true, updatedAt: new Date() }).where(eq(users.id, matches[0].id)).run();
+    db.update(users)
+      .set({ email, emailVerified: true, updatedAt: new Date() })
+      .where(eq(users.id, matches[0].id))
+      .run();
     return;
   }
 }

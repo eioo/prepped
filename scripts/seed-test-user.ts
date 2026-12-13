@@ -64,8 +64,16 @@ const [chef, maria, james] = usersData;
 // --- Tags ---
 
 const tagNames = [
-  "Pasta", "Vegetarian", "Comfort Food", "Quick", "Healthy",
-  "Spicy", "Baking", "Breakfast", "Salad", "Drinks",
+  "Pasta",
+  "Vegetarian",
+  "Comfort Food",
+  "Quick",
+  "Healthy",
+  "Spicy",
+  "Baking",
+  "Breakfast",
+  "Salad",
+  "Drinks",
 ];
 
 const insertTag = sqlite.prepare(`
@@ -83,15 +91,19 @@ for (const name of tagNames) {
   if (row) tagLookup[slugify(name)] = row.id;
 }
 
-function tagIds(...slugs: string[]): number[] {
-  return slugs.map((s) => tagLookup[s]).filter(Boolean);
-}
-
 // --- Collections (per user) ---
 
 const defaultCollections = [
-  "🍽️ Mains", "🥗 Salads", "🍰 Desserts", "🥣 Soups", "🍳 Breakfast",
-  "🥪 Snacks", "🥤 Drinks", "🫙 Sauces", "🥖 Sides", "🍪 Baking",
+  "🍽️ Mains",
+  "🥗 Salads",
+  "🍰 Desserts",
+  "🥣 Soups",
+  "🍳 Breakfast",
+  "🥪 Snacks",
+  "🥤 Drinks",
+  "🫙 Sauces",
+  "🥖 Sides",
+  "🍪 Baking",
 ];
 
 const insertCollection = sqlite.prepare(`
@@ -108,9 +120,9 @@ console.log("Created default collections for all users");
 
 // Build collection lookup per user
 function getCollectionId(userId: string, slug: string): number | undefined {
-  const row = sqlite.prepare(
-    "SELECT id FROM collections WHERE slug = ? AND created_by = ?"
-  ).get(slug, userId) as any;
+  const row = sqlite
+    .prepare("SELECT id FROM collections WHERE slug = ? AND created_by = ?")
+    .get(slug, userId) as any;
   return row?.id;
 }
 
@@ -138,7 +150,8 @@ const recipes: SeedRecipe[] = [
   {
     title: "Classic Carbonara",
     slug: "classic-carbonara",
-    description: "A rich and creamy Roman pasta made with eggs, pecorino, guanciale, and black pepper.",
+    description:
+      "A rich and creamy Roman pasta made with eggs, pecorino, guanciale, and black pepper.",
     ingredients: JSON.stringify([
       { amount: "400", unit: "g", name: "spaghetti" },
       { amount: "200", unit: "g", name: "guanciale" },
@@ -148,18 +161,40 @@ const recipes: SeedRecipe[] = [
       { amount: "", unit: "", name: "freshly ground black pepper" },
     ]),
     steps: JSON.stringify([
-      { order: 1, instruction: "Bring a large pot of salted water to a boil. Cook spaghetti until al dente.", duration: 10 },
-      { order: 2, instruction: "While pasta cooks, cut guanciale into small strips and cook in a dry pan over medium heat until crispy and golden.", duration: 8 },
-      { order: 3, instruction: "In a bowl, whisk together egg yolks, whole eggs, and most of the pecorino. Season generously with black pepper." },
-      { order: 4, instruction: "Drain pasta, reserving 1 cup of pasta water. Add pasta to the guanciale pan (off heat)." },
-      { order: 5, instruction: "Quickly pour the egg mixture over the hot pasta, tossing vigorously. Add pasta water a splash at a time until creamy." },
+      {
+        order: 1,
+        instruction: "Bring a large pot of salted water to a boil. Cook spaghetti until al dente.",
+        duration: 10,
+      },
+      {
+        order: 2,
+        instruction:
+          "While pasta cooks, cut guanciale into small strips and cook in a dry pan over medium heat until crispy and golden.",
+        duration: 8,
+      },
+      {
+        order: 3,
+        instruction:
+          "In a bowl, whisk together egg yolks, whole eggs, and most of the pecorino. Season generously with black pepper.",
+      },
+      {
+        order: 4,
+        instruction:
+          "Drain pasta, reserving 1 cup of pasta water. Add pasta to the guanciale pan (off heat).",
+      },
+      {
+        order: 5,
+        instruction:
+          "Quickly pour the egg mixture over the hot pasta, tossing vigorously. Add pasta water a splash at a time until creamy.",
+      },
       { order: 6, instruction: "Serve immediately with remaining pecorino and more black pepper." },
     ]),
     servings: 4,
     prepTime: 10,
     cookTime: 20,
     difficulty: "medium",
-    notes: "The key is to take the pan off the heat before adding the egg mixture to avoid scrambling.",
+    notes:
+      "The key is to take the pan off the heat before adding the egg mixture to avoid scrambling.",
     userId: chef.id,
     tags: ["pasta", "comfort-food"],
     collectionSlug: "mains",
@@ -180,18 +215,35 @@ const recipes: SeedRecipe[] = [
       { amount: "", unit: "", name: "jasmine rice, to serve" },
     ]),
     steps: JSON.stringify([
-      { order: 1, instruction: "Heat a splash of coconut cream in a wok over high heat. Fry curry paste for 1-2 minutes until fragrant.", duration: 2 },
+      {
+        order: 1,
+        instruction:
+          "Heat a splash of coconut cream in a wok over high heat. Fry curry paste for 1-2 minutes until fragrant.",
+        duration: 2,
+      },
       { order: 2, instruction: "Add chicken and stir-fry until sealed on all sides.", duration: 3 },
-      { order: 3, instruction: "Pour in the coconut milk, bring to a simmer. Add eggplant and green beans.", duration: 5 },
-      { order: 4, instruction: "Simmer until vegetables are tender and chicken is cooked through.", duration: 10 },
-      { order: 5, instruction: "Season with fish sauce and palm sugar. Stir in Thai basil leaves." },
+      {
+        order: 3,
+        instruction: "Pour in the coconut milk, bring to a simmer. Add eggplant and green beans.",
+        duration: 5,
+      },
+      {
+        order: 4,
+        instruction: "Simmer until vegetables are tender and chicken is cooked through.",
+        duration: 10,
+      },
+      {
+        order: 5,
+        instruction: "Season with fish sauce and palm sugar. Stir in Thai basil leaves.",
+      },
       { order: 6, instruction: "Serve over steamed jasmine rice." },
     ]),
     servings: 4,
     prepTime: 15,
     cookTime: 20,
     difficulty: "easy",
-    notes: "Adjust curry paste quantity to your spice preference. Substitute tofu for a vegetarian version.",
+    notes:
+      "Adjust curry paste quantity to your spice preference. Substitute tofu for a vegetarian version.",
     userId: chef.id,
     tags: ["quick", "spicy"],
     collectionSlug: "mains",
@@ -211,10 +263,22 @@ const recipes: SeedRecipe[] = [
       { amount: "", unit: "", name: "salt and pepper to taste" },
     ]),
     steps: JSON.stringify([
-      { order: 1, instruction: "Preheat oven to 200°C. Toss tomatoes and garlic with olive oil, salt, and pepper. Roast until caramelized.", duration: 30 },
+      {
+        order: 1,
+        instruction:
+          "Preheat oven to 200°C. Toss tomatoes and garlic with olive oil, salt, and pepper. Roast until caramelized.",
+        duration: 30,
+      },
       { order: 2, instruction: "Sauté onion in a pot until soft and translucent.", duration: 5 },
-      { order: 3, instruction: "Add roasted tomatoes, garlic, and broth. Simmer for 15 minutes.", duration: 15 },
-      { order: 4, instruction: "Blend until smooth with an immersion blender. Stir in cream and torn basil." },
+      {
+        order: 3,
+        instruction: "Add roasted tomatoes, garlic, and broth. Simmer for 15 minutes.",
+        duration: 15,
+      },
+      {
+        order: 4,
+        instruction: "Blend until smooth with an immersion blender. Stir in cream and torn basil.",
+      },
       { order: 5, instruction: "Season to taste and serve with crusty bread." },
     ]),
     servings: 4,
@@ -228,7 +292,8 @@ const recipes: SeedRecipe[] = [
   {
     title: "Chocolate Lava Cake",
     slug: "chocolate-lava-cake",
-    description: "Individual chocolate cakes with a molten center — an impressive dessert that's surprisingly simple.",
+    description:
+      "Individual chocolate cakes with a molten center — an impressive dessert that's surprisingly simple.",
     ingredients: JSON.stringify([
       { amount: "200", unit: "g", name: "dark chocolate (70%)" },
       { amount: "150", unit: "g", name: "unsalted butter" },
@@ -239,11 +304,30 @@ const recipes: SeedRecipe[] = [
       { amount: "", unit: "", name: "cocoa powder for dusting" },
     ]),
     steps: JSON.stringify([
-      { order: 1, instruction: "Preheat oven to 220°C. Butter and dust 4 ramekins with cocoa powder." },
-      { order: 2, instruction: "Melt chocolate and butter together in a double boiler. Let cool slightly.", duration: 5 },
-      { order: 3, instruction: "Whisk eggs, egg yolks, and sugar until thick and pale.", duration: 3 },
-      { order: 4, instruction: "Fold the chocolate mixture into the egg mixture, then gently fold in flour." },
-      { order: 5, instruction: "Divide batter among ramekins. Bake until edges are set but centers still jiggle.", duration: 12 },
+      {
+        order: 1,
+        instruction: "Preheat oven to 220°C. Butter and dust 4 ramekins with cocoa powder.",
+      },
+      {
+        order: 2,
+        instruction: "Melt chocolate and butter together in a double boiler. Let cool slightly.",
+        duration: 5,
+      },
+      {
+        order: 3,
+        instruction: "Whisk eggs, egg yolks, and sugar until thick and pale.",
+        duration: 3,
+      },
+      {
+        order: 4,
+        instruction: "Fold the chocolate mixture into the egg mixture, then gently fold in flour.",
+      },
+      {
+        order: 5,
+        instruction:
+          "Divide batter among ramekins. Bake until edges are set but centers still jiggle.",
+        duration: 12,
+      },
       { order: 6, instruction: "Let rest 1 minute, then invert onto plates. Serve immediately." },
     ]),
     servings: 4,
@@ -269,10 +353,26 @@ const recipes: SeedRecipe[] = [
       { amount: "", unit: "", name: "fresh rosemary" },
     ]),
     steps: JSON.stringify([
-      { order: 1, instruction: "Mix flour, starter, water, and salt until a shaggy dough forms. Rest 30 minutes.", duration: 30 },
-      { order: 2, instruction: "Perform 4 sets of stretch and folds, 30 minutes apart.", duration: 120 },
-      { order: 3, instruction: "Pour olive oil into a baking pan. Transfer dough and gently stretch to fill. Cover and proof 2-4 hours or overnight in fridge." },
-      { order: 4, instruction: "Preheat oven to 230°C. Dimple the dough generously with oiled fingers." },
+      {
+        order: 1,
+        instruction:
+          "Mix flour, starter, water, and salt until a shaggy dough forms. Rest 30 minutes.",
+        duration: 30,
+      },
+      {
+        order: 2,
+        instruction: "Perform 4 sets of stretch and folds, 30 minutes apart.",
+        duration: 120,
+      },
+      {
+        order: 3,
+        instruction:
+          "Pour olive oil into a baking pan. Transfer dough and gently stretch to fill. Cover and proof 2-4 hours or overnight in fridge.",
+      },
+      {
+        order: 4,
+        instruction: "Preheat oven to 230°C. Dimple the dough generously with oiled fingers.",
+      },
       { order: 5, instruction: "Drizzle with olive oil, scatter rosemary and flaky salt." },
       { order: 6, instruction: "Bake until deeply golden and crispy on the edges.", duration: 25 },
     ]),
@@ -290,7 +390,8 @@ const recipes: SeedRecipe[] = [
   {
     title: "Greek Salad",
     slug: "greek-salad",
-    description: "Crisp vegetables, briny olives, and creamy feta in a simple lemon-oregano dressing.",
+    description:
+      "Crisp vegetables, briny olives, and creamy feta in a simple lemon-oregano dressing.",
     ingredients: JSON.stringify([
       { amount: "4", unit: "", name: "large tomatoes, cut into wedges" },
       { amount: "1", unit: "", name: "cucumber, sliced" },
@@ -331,9 +432,18 @@ const recipes: SeedRecipe[] = [
     ]),
     steps: JSON.stringify([
       { order: 1, instruction: "Mix flour, baking powder, and sugar in a bowl." },
-      { order: 2, instruction: "Whisk egg and milk together, then stir into dry ingredients until just combined." },
+      {
+        order: 2,
+        instruction:
+          "Whisk egg and milk together, then stir into dry ingredients until just combined.",
+      },
       { order: 3, instruction: "Mash one banana and fold into the batter." },
-      { order: 4, instruction: "Heat butter in a pan over medium heat. Pour small ladlefuls of batter and cook until bubbles appear.", duration: 3 },
+      {
+        order: 4,
+        instruction:
+          "Heat butter in a pan over medium heat. Pour small ladlefuls of batter and cook until bubbles appear.",
+        duration: 3,
+      },
       { order: 5, instruction: "Flip and cook until golden on both sides.", duration: 2 },
       { order: 6, instruction: "Slice remaining banana and serve on top with maple syrup." },
     ]),
@@ -388,11 +498,28 @@ const recipes: SeedRecipe[] = [
       { amount: "", unit: "", name: "fresh parsley and crusty bread, to serve" },
     ]),
     steps: JSON.stringify([
-      { order: 1, instruction: "Heat olive oil in a deep skillet. Sauté onion and bell pepper until soft.", duration: 5 },
-      { order: 2, instruction: "Add garlic, cumin, paprika, and chili flakes. Cook for 1 minute.", duration: 1 },
-      { order: 3, instruction: "Pour in crushed tomatoes, season with salt and pepper. Simmer until thickened.", duration: 10 },
+      {
+        order: 1,
+        instruction: "Heat olive oil in a deep skillet. Sauté onion and bell pepper until soft.",
+        duration: 5,
+      },
+      {
+        order: 2,
+        instruction: "Add garlic, cumin, paprika, and chili flakes. Cook for 1 minute.",
+        duration: 1,
+      },
+      {
+        order: 3,
+        instruction:
+          "Pour in crushed tomatoes, season with salt and pepper. Simmer until thickened.",
+        duration: 10,
+      },
       { order: 4, instruction: "Make 4 wells in the sauce and crack an egg into each." },
-      { order: 5, instruction: "Cover and cook until egg whites are set but yolks are still runny.", duration: 5 },
+      {
+        order: 5,
+        instruction: "Cover and cook until egg whites are set but yolks are still runny.",
+        duration: 5,
+      },
       { order: 6, instruction: "Sprinkle with parsley and serve with crusty bread." },
     ]),
     servings: 2,
@@ -423,11 +550,26 @@ const recipes: SeedRecipe[] = [
     ]),
     steps: JSON.stringify([
       { order: 1, instruction: "Mix special sauce ingredients in a small bowl." },
-      { order: 2, instruction: "Divide beef into 4 balls. Season generously with salt and pepper." },
+      {
+        order: 2,
+        instruction: "Divide beef into 4 balls. Season generously with salt and pepper.",
+      },
       { order: 3, instruction: "Heat a cast iron skillet over high heat until smoking." },
-      { order: 4, instruction: "Place balls on the skillet and smash flat with a sturdy spatula.", duration: 3 },
-      { order: 5, instruction: "Flip when edges are deeply browned. Add cheese, cover briefly to melt.", duration: 2 },
-      { order: 6, instruction: "Toast buns in the pan drippings. Assemble with sauce, pickles, lettuce, and onion." },
+      {
+        order: 4,
+        instruction: "Place balls on the skillet and smash flat with a sturdy spatula.",
+        duration: 3,
+      },
+      {
+        order: 5,
+        instruction: "Flip when edges are deeply browned. Add cheese, cover briefly to melt.",
+        duration: 2,
+      },
+      {
+        order: 6,
+        instruction:
+          "Toast buns in the pan drippings. Assemble with sauce, pickles, lettuce, and onion.",
+      },
     ]),
     servings: 4,
     prepTime: 10,
@@ -478,10 +620,22 @@ const recipes: SeedRecipe[] = [
       { amount: "", unit: "", name: "chopped peanuts, scallions, and lime, to garnish" },
     ]),
     steps: JSON.stringify([
-      { order: 1, instruction: "Cook noodles according to package directions. Drain and rinse with cold water.", duration: 8 },
-      { order: 2, instruction: "Whisk together peanut butter, soy sauce, rice vinegar, sesame oil, chili crisp, and garlic." },
+      {
+        order: 1,
+        instruction:
+          "Cook noodles according to package directions. Drain and rinse with cold water.",
+        duration: 8,
+      },
+      {
+        order: 2,
+        instruction:
+          "Whisk together peanut butter, soy sauce, rice vinegar, sesame oil, chili crisp, and garlic.",
+      },
       { order: 3, instruction: "Toss noodles with the sauce until evenly coated." },
-      { order: 4, instruction: "Serve topped with chopped peanuts, scallions, and a squeeze of lime." },
+      {
+        order: 4,
+        instruction: "Serve topped with chopped peanuts, scallions, and a squeeze of lime.",
+      },
     ]),
     servings: 2,
     prepTime: 5,
@@ -500,16 +654,31 @@ const insertRecipe = sqlite.prepare(`
   INSERT INTO recipes (title, slug, description, ingredients, steps, servings, prep_time, cook_time, difficulty, is_published, source_url, created_by, created_at, updated_at, notes)
   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)
 `);
-const insertRecipeTag = sqlite.prepare("INSERT OR IGNORE INTO recipe_tags (recipe_id, tag_id) VALUES (?, ?)");
-const insertRecipeCol = sqlite.prepare("INSERT OR IGNORE INTO recipe_collections (recipe_id, collection_id) VALUES (?, ?)");
+const insertRecipeTag = sqlite.prepare(
+  "INSERT OR IGNORE INTO recipe_tags (recipe_id, tag_id) VALUES (?, ?)",
+);
+const insertRecipeCol = sqlite.prepare(
+  "INSERT OR IGNORE INTO recipe_collections (recipe_id, collection_id) VALUES (?, ?)",
+);
 
 const recipeIdMap: Record<string, number> = {};
 
 for (const r of recipes) {
   const result = insertRecipe.run(
-    r.title, r.slug, r.description, r.ingredients, r.steps,
-    r.servings, r.prepTime, r.cookTime, r.difficulty,
-    r.sourceUrl || null, r.userId, now, now, r.notes || null,
+    r.title,
+    r.slug,
+    r.description,
+    r.ingredients,
+    r.steps,
+    r.servings,
+    r.prepTime,
+    r.cookTime,
+    r.difficulty,
+    r.sourceUrl || null,
+    r.userId,
+    now,
+    now,
+    r.notes || null,
   );
   const recipeId = Number(result.lastInsertRowid);
   recipeIdMap[`${r.userId}:${r.slug}`] = recipeId;
@@ -524,14 +693,21 @@ for (const r of recipes) {
     if (colId) insertRecipeCol.run(recipeId, colId);
   }
 
-  console.log(`  Created recipe: ${r.title} (by ${usersData.find((u) => u.id === r.userId)!.name})`);
+  console.log(
+    `  Created recipe: ${r.title} (by ${usersData.find((u) => u.id === r.userId)!.name})`,
+  );
 }
 
 // --- Cross-user forks ---
 
 const forks = [
   // Maria forked Chef's carbonara
-  { sourceUser: chef.id, sourceSlug: "classic-carbonara", forkUser: maria.id, forkSlug: "classic-carbonara" },
+  {
+    sourceUser: chef.id,
+    sourceSlug: "classic-carbonara",
+    forkUser: maria.id,
+    forkSlug: "classic-carbonara",
+  },
   // James forked Maria's shakshuka
   { sourceUser: maria.id, sourceSlug: "shakshuka", forkUser: james.id, forkSlug: "shakshuka" },
 ];
@@ -550,12 +726,16 @@ for (const f of forks) {
   recipeIdMap[`${f.forkUser}:${f.forkSlug}`] = forkId;
 
   // Copy tags from source
-  const sourceTags = sqlite.prepare("SELECT tag_id FROM recipe_tags WHERE recipe_id = ?").all(sourceId) as any[];
+  const sourceTags = sqlite
+    .prepare("SELECT tag_id FROM recipe_tags WHERE recipe_id = ?")
+    .all(sourceId) as any[];
   for (const row of sourceTags) {
     insertRecipeTag.run(forkId, row.tag_id);
   }
 
-  const sourceRecipe = sqlite.prepare("SELECT title FROM recipes WHERE id = ?").get(sourceId) as any;
+  const sourceRecipe = sqlite
+    .prepare("SELECT title FROM recipes WHERE id = ?")
+    .get(sourceId) as any;
   const forkUserData = usersData.find((u) => u.id === f.forkUser)!;
   console.log(`  Forked: ${sourceRecipe.title} → ${forkUserData.name}`);
 }

@@ -26,7 +26,8 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
     return new Response(JSON.stringify({ error: "Recipe not found" }), { status: 404 });
   }
 
-  const measurementSystem = import.meta.env.MEASUREMENT_SYSTEM || process.env.MEASUREMENT_SYSTEM || "metric";
+  const measurementSystem =
+    import.meta.env.MEASUREMENT_SYSTEM || process.env.MEASUREMENT_SYSTEM || "metric";
 
   let userChatInstruction = "";
   const userRow = db
@@ -89,7 +90,9 @@ ${recipe.notes ? `Notes: ${recipe.notes}` : ""}`;
       if ((role !== "user" && role !== "assistant") || typeof content !== "string") return null;
       return { role, content: content.trim() };
     })
-    .filter((m): m is { role: "user" | "assistant"; content: string } => Boolean(m && m.content.length > 0));
+    .filter((m): m is { role: "user" | "assistant"; content: string } =>
+      Boolean(m && m.content.length > 0),
+    );
 
   if (messages.length === 0) {
     return new Response(JSON.stringify({ error: "No messages provided" }), { status: 400 });
@@ -101,7 +104,7 @@ ${recipe.notes ? `Notes: ${recipe.notes}` : ""}`;
         model,
         system: systemPrompt,
         messages,
-      })
+      }),
     );
 
     return new Response(JSON.stringify({ text: result.text }), {

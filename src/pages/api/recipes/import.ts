@@ -105,7 +105,7 @@ Page title: ${title}
 
 Content:
 ${content.slice(0, 10000)}${ctx.userInstruction}`,
-      })
+      }),
     );
     const recipe = normalizeRecipeOutput(object);
 
@@ -125,7 +125,7 @@ ${content.slice(0, 10000)}${ctx.userInstruction}`,
         if (err instanceof UnsafeUrlError) {
           localImageUrl = undefined;
         } else {
-        localImageUrl = imageUrl;
+          localImageUrl = imageUrl;
         }
       }
     }
@@ -140,24 +140,25 @@ ${content.slice(0, 10000)}${ctx.userInstruction}`,
         imageUrl: localImageUrl,
         videoUrl: videoUrl || undefined,
       }),
-      { headers: { "Content-Type": "application/json" } }
+      { headers: { "Content-Type": "application/json" } },
     );
   } catch (err) {
     if (err instanceof UnsafeUrlError) {
-      return new Response(
-        JSON.stringify({ error: err.message, code: err.code }),
-        { status: 400, headers: { "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ error: err.message, code: err.code }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     if (err instanceof ScrapeError) {
       console.error("[recipes/import] Scrape failed", { code: err.code, message: err.message });
       const nextMode = nextModeFor(mode);
-      const message = err.code === "SCRAPE_BLOCKED"
-        ? "This website blocks automated access. Try copying the recipe text and using paste import instead."
-        : err.code === "SCRAPE_CONFIG_MISSING"
-          ? "Browser rendering fallback is not configured on the server."
-          : `Could not read the page: ${err.message}`;
+      const message =
+        err.code === "SCRAPE_BLOCKED"
+          ? "This website blocks automated access. Try copying the recipe text and using paste import instead."
+          : err.code === "SCRAPE_CONFIG_MISSING"
+            ? "Browser rendering fallback is not configured on the server."
+            : `Could not read the page: ${err.message}`;
       return new Response(
         JSON.stringify({
           error: message,
@@ -174,12 +175,9 @@ ${content.slice(0, 10000)}${ctx.userInstruction}`,
       details: normalized.details,
     });
 
-    return new Response(
-      JSON.stringify({ error: normalized.message, code: normalized.code }),
-      {
-        status: normalized.status,
-        headers: { "Content-Type": "application/json" },
-      },
-    );
+    return new Response(JSON.stringify({ error: normalized.message, code: normalized.code }), {
+      status: normalized.status,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 };

@@ -38,9 +38,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       headers: { "Content-Type": "application/json" },
     });
   } else {
-    db.insert(favorites)
-      .values({ userId: locals.user.id, recipeId })
-      .run();
+    db.insert(favorites).values({ userId: locals.user.id, recipeId }).run();
     return new Response(JSON.stringify({ favorited: true }), {
       headers: { "Content-Type": "application/json" },
     });

@@ -12,7 +12,11 @@ export const GET: APIRoute = async ({ url }) => {
     new Request(new URL("/api/auth/sign-in/social", url), {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ provider: SSO_PROVIDER_ID, callbackURL, errorCallbackURL: "/login?error=sso" }),
+      body: JSON.stringify({
+        provider: SSO_PROVIDER_ID,
+        callbackURL,
+        errorCallbackURL: "/login?error=sso",
+      }),
     }),
   );
   const result = (await response.json()) as { url?: string };

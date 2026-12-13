@@ -7,6 +7,6 @@ test("rejects upload paths outside the managed directory", () => {
 });
 
 test("rejects oversized base64 data before image processing", () => {
-  const oversizedPayload = "A".repeat(Math.ceil(MAX_IMAGE_SIZE_BYTES * 4 / 3) + 8);
+  const oversizedPayload = "A".repeat(Math.ceil((MAX_IMAGE_SIZE_BYTES * 4) / 3) + 8);
   expect(() => decodeBase64Image(oversizedPayload)).toThrow(/File too large/);
 });

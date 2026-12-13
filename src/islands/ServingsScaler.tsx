@@ -52,7 +52,7 @@ export default function ServingsScaler({ defaultServings, ingredients }: Props) 
         ...ing,
         amount: scaleAmount(ing.amount, factor),
       })),
-    [ingredients, factor]
+    [ingredients, factor],
   );
 
   // Group ingredients
@@ -65,11 +65,37 @@ export default function ServingsScaler({ defaultServings, ingredients }: Props) 
       <div className="flex flex-wrap items-center gap-3 mb-7">
         <span className="text-sm text-muted-foreground">{t("recipe.servings")}</span>
         <div className="inline-flex items-center rounded-full border border-border p-1">
-          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={t("recipe.fewerServings")} onClick={() => setServings(Math.max(1, servings - 1))} disabled={servings <= 1}><Minus className="h-4 w-4" strokeWidth={2} /></Button>
-          <span className="w-8 text-center font-medium tabular-nums" aria-live="polite">{servings}</span>
-          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={t("recipe.moreServings")} onClick={() => setServings(servings + 1)}><Plus className="h-4 w-4" strokeWidth={2} /></Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 rounded-full"
+            aria-label={t("recipe.fewerServings")}
+            onClick={() => setServings(Math.max(1, servings - 1))}
+            disabled={servings <= 1}
+          >
+            <Minus className="h-4 w-4" strokeWidth={2} />
+          </Button>
+          <span className="w-8 text-center font-medium tabular-nums" aria-live="polite">
+            {servings}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 rounded-full"
+            aria-label={t("recipe.moreServings")}
+            onClick={() => setServings(servings + 1)}
+          >
+            <Plus className="h-4 w-4" strokeWidth={2} />
+          </Button>
         </div>
-        {servings !== defaultServings && <button onClick={() => setServings(defaultServings)} className="text-sm text-muted-foreground hover:underline underline-offset-4">{t("recipe.reset")}</button>}
+        {servings !== defaultServings && (
+          <button
+            onClick={() => setServings(defaultServings)}
+            className="text-sm text-muted-foreground hover:underline underline-offset-4"
+          >
+            {t("recipe.reset")}
+          </button>
+        )}
       </div>
       <ul className="space-y-6">
         {groups.map(({ group, items: ings }) => (
@@ -80,8 +106,24 @@ export default function ServingsScaler({ defaultServings, ingredients }: Props) 
                 const { primary, secondary } = splitIngredientName(ing.name);
                 return (
                   <li key={i} className="flex items-baseline gap-3 text-base leading-relaxed">
-                    {ing.amount ? <mark className="shrink-0 rounded-[6px] bg-highlight text-highlight-foreground px-[7px] font-medium whitespace-nowrap tabular-nums">{ing.amount}{ing.unit && ` ${ing.unit}`}</mark> : <span className="shrink-0 text-sm text-muted-foreground">{t("recipe.toTaste")}</span>}
-                    <span className="min-w-0 break-words">{primary}{secondary && <span className="block text-sm text-muted-foreground">{secondary.replace(/^,\s*/, "")}</span>}</span>
+                    {ing.amount ? (
+                      <mark className="shrink-0 rounded-[6px] bg-highlight text-highlight-foreground px-[7px] font-medium whitespace-nowrap tabular-nums">
+                        {ing.amount}
+                        {ing.unit && ` ${ing.unit}`}
+                      </mark>
+                    ) : (
+                      <span className="shrink-0 text-sm text-muted-foreground">
+                        {t("recipe.toTaste")}
+                      </span>
+                    )}
+                    <span className="min-w-0 break-words">
+                      {primary}
+                      {secondary && (
+                        <span className="block text-sm text-muted-foreground">
+                          {secondary.replace(/^,\s*/, "")}
+                        </span>
+                      )}
+                    </span>
                   </li>
                 );
               })}

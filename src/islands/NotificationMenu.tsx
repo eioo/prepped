@@ -16,7 +16,9 @@ interface NotificationItem {
 }
 
 function formatDate(value: string | Date) {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "short", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "short", timeStyle: "short" }).format(
+    new Date(value),
+  );
 }
 
 function reactionEmoji(reaction: Reaction) {
@@ -132,7 +134,9 @@ export default function NotificationMenu() {
       {open && (
         <div className="absolute right-0 top-11 z-50 w-80 overflow-hidden rounded-[20px] border border-border bg-background shadow-[0_12px_32px_-12px_rgb(23_24_26/0.18)]">
           <div className="flex items-center gap-3 border-b border-border px-4 py-3">
-            <h2 className="font-medium text-lg leading-none tracking-tight">{t("notifications.title")}</h2>
+            <h2 className="font-medium text-lg leading-none tracking-tight">
+              {t("notifications.title")}
+            </h2>
             {items.length > 0 && (
               <button
                 type="button"
@@ -146,7 +150,9 @@ export default function NotificationMenu() {
           </div>
           <div className="max-h-96 overflow-y-auto p-2">
             {!loaded ? (
-              <p className="px-3 py-6 text-sm text-muted-foreground">{t("notifications.loading")}</p>
+              <p className="px-3 py-6 text-sm text-muted-foreground">
+                {t("notifications.loading")}
+              </p>
             ) : items.length === 0 ? (
               <p className="px-3 py-6 text-sm text-muted-foreground">{t("notifications.empty")}</p>
             ) : (
@@ -158,13 +164,19 @@ export default function NotificationMenu() {
                   className="block w-full rounded-[14px] px-3 py-3 text-left transition-colors hover:bg-secondary"
                 >
                   <span className="mb-1 flex items-start gap-2">
-                    {item.reaction && <span aria-hidden="true" className="text-xs leading-5">{reactionEmoji(item.reaction)}</span>}
+                    {item.reaction && (
+                      <span aria-hidden="true" className="text-xs leading-5">
+                        {reactionEmoji(item.reaction)}
+                      </span>
+                    )}
                     <span className="min-w-0 flex-1 text-sm leading-snug text-foreground">
                       <span className="font-medium text-foreground">{item.actorName}</span>{" "}
                       {t("notifications.commented")}{" "}
                       <span className="font-medium text-foreground">{item.recipeTitle}</span>
                     </span>
-                    {!item.readAt && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-highlight ring-1 ring-foreground/20" />}
+                    {!item.readAt && (
+                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-highlight ring-1 ring-foreground/20" />
+                    )}
                   </span>
                   {item.commentBody && (
                     <span className="line-clamp-2 block text-xs leading-relaxed text-muted-foreground">

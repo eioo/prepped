@@ -17,7 +17,11 @@ interface Props {
   savedCollectionIds?: number[];
 }
 
-export default function SaveRecipeDialog({ recipeId, collections, savedCollectionIds = [] }: Props) {
+export default function SaveRecipeDialog({
+  recipeId,
+  collections,
+  savedCollectionIds = [],
+}: Props) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<number[]>(savedCollectionIds);
   const [loading, setLoading] = useState(false);
@@ -32,9 +36,7 @@ export default function SaveRecipeDialog({ recipeId, collections, savedCollectio
   }
 
   function toggleCollection(id: number) {
-    setSelected((prev) =>
-      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
-    );
+    setSelected((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
   }
 
   async function handleSave() {
@@ -76,9 +78,7 @@ export default function SaveRecipeDialog({ recipeId, collections, savedCollectio
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t("recipe.saveToCollectionTitle")}</DialogTitle>
-            <DialogDescription>
-              {t("recipe.saveToCollectionDesc")}
-            </DialogDescription>
+            <DialogDescription>{t("recipe.saveToCollectionDesc")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             {collections.length > 0 ? (
@@ -93,7 +93,9 @@ export default function SaveRecipeDialog({ recipeId, collections, savedCollectio
                       onCheckedChange={() => toggleCollection(col.id)}
                     />
                     <span className="min-w-0 truncate">{col.name}</span>
-                    <span className="ml-auto text-sm text-muted-foreground tabular-nums">{col.recipeCount}</span>
+                    <span className="ml-auto text-sm text-muted-foreground tabular-nums">
+                      {col.recipeCount}
+                    </span>
                   </label>
                 ))}
               </div>
@@ -104,7 +106,7 @@ export default function SaveRecipeDialog({ recipeId, collections, savedCollectio
               onClick={handleSave}
               disabled={loading || saved || !hasChanges}
               size="lg"
-            className="w-full"
+              className="w-full"
             >
               {saved ? t("recipe.saved") : loading ? t("recipe.saving") : t("recipe.saveRecipe")}
             </Button>

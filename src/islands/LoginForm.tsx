@@ -17,7 +17,13 @@ function normalizeRedirectPath(value?: string): string {
   return value.startsWith("/") && !value.startsWith("//") ? value : "/";
 }
 
-export default function LoginForm({ redirect, inviteRequired, authMode, ssoUrl, ssoFailed }: Props) {
+export default function LoginForm({
+  redirect,
+  inviteRequired,
+  authMode,
+  ssoUrl,
+  ssoFailed,
+}: Props) {
   const safeRedirect = normalizeRedirectPath(redirect);
   const isSimple = authMode === "simple";
   const [isRegister, setIsRegister] = useState(false);
@@ -129,7 +135,9 @@ export default function LoginForm({ redirect, inviteRequired, authMode, ssoUrl, 
         </div>
 
         {error && (
-          <p role="alert" className="text-sm text-destructive">{error}</p>
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
         )}
 
         <Button type="submit" size="lg" className="w-full" disabled={loading}>
@@ -194,11 +202,17 @@ export default function LoginForm({ redirect, inviteRequired, authMode, ssoUrl, 
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-destructive">{error}</p>
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
       )}
 
       <Button type="submit" size="lg" className="w-full" disabled={loading}>
-        {loading ? t("common.loading") : isRegister ? t("auth.registerButton") : t("auth.loginButton")}
+        {loading
+          ? t("common.loading")
+          : isRegister
+            ? t("auth.registerButton")
+            : t("auth.loginButton")}
       </Button>
 
       {ssoUrl && (

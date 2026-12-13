@@ -91,14 +91,13 @@ export function saveOrganizedShoppingListForUser(
   userId: string,
   organized: unknown,
   organizedFor: unknown,
-  checked: unknown
+  checked: unknown,
 ): ShoppingListState {
   const current = getShoppingListStateForUser(userId);
   const next: ShoppingListState = {
     items: current.items,
     organized: normalizeOrganizedCategories(organized),
-    organizedFor:
-      typeof organizedFor === "string" && organizedFor.trim() ? organizedFor : null,
+    organizedFor: typeof organizedFor === "string" && organizedFor.trim() ? organizedFor : null,
     checked: normalizeCheckedItems(checked),
   };
 
@@ -108,7 +107,7 @@ export function saveOrganizedShoppingListForUser(
 export function saveShoppingListItemsForUser(
   userId: string,
   items: unknown,
-  checked: unknown
+  checked: unknown,
 ): ShoppingListState {
   const current = getShoppingListStateForUser(userId);
   const next: ShoppingListState = {

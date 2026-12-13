@@ -12,61 +12,40 @@ interface Props {
 }
 
 export default function MobileNav({ user, authMode, open, onOpenChange }: Props) {
-  const itemClass = "flex items-center gap-3 rounded-full px-3 py-2.5 transition-colors hover:bg-secondary";
+  const itemClass =
+    "flex items-center gap-3 rounded-full px-3 py-2.5 transition-colors hover:bg-secondary";
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-72 gap-0 p-5">
-        <SheetTitle className="px-3 text-sm font-normal text-muted-foreground">{t("nav.more")}</SheetTitle>
+        <SheetTitle className="px-3 text-sm font-normal text-muted-foreground">
+          {t("nav.more")}
+        </SheetTitle>
         <nav className="mt-4 flex flex-col gap-0.5">
-          <a
-            href="/cook-log"
-            className={itemClass}
-            onClick={() => onOpenChange(false)}
-          >
+          <a href="/cook-log" className={itemClass} onClick={() => onOpenChange(false)}>
             <BookOpen className="size-[18px]" strokeWidth={1.75} />
             {t("nav.cookLog")}
           </a>
-          <a
-            href="/shopping-list"
-            className={itemClass}
-            onClick={() => onOpenChange(false)}
-          >
+          <a href="/shopping-list" className={itemClass} onClick={() => onOpenChange(false)}>
             <ShoppingCart className="size-[18px]" strokeWidth={1.75} />
             {t("nav.shoppingList")}
           </a>
-          <a
-            href="/collections"
-            className={itemClass}
-            onClick={() => onOpenChange(false)}
-          >
+          <a href="/collections" className={itemClass} onClick={() => onOpenChange(false)}>
             <FolderOpen className="size-[18px]" strokeWidth={1.75} />
             {t("nav.collections")}
           </a>
-          <a
-            href="/users"
-            className={itemClass}
-            onClick={() => onOpenChange(false)}
-          >
+          <a href="/users" className={itemClass} onClick={() => onOpenChange(false)}>
             <Users className="size-[18px]" strokeWidth={1.75} />
             {t("nav.community")}
           </a>
-          <a
-            href="/favorites"
-            className={itemClass}
-            onClick={() => onOpenChange(false)}
-          >
+          <a href="/favorites" className={itemClass} onClick={() => onOpenChange(false)}>
             <Heart className="size-[18px]" strokeWidth={1.75} />
             {t("nav.favorites")}
           </a>
           {user ? (
             <>
               <div className="my-3 border-t border-border" />
-              <a
-                href="/profile"
-                className={itemClass}
-                onClick={() => onOpenChange(false)}
-              >
+              <a href="/profile" className={itemClass} onClick={() => onOpenChange(false)}>
                 <Settings className="size-[18px]" strokeWidth={1.75} />
                 {t("profile.title")}
               </a>
@@ -75,10 +54,7 @@ export default function MobileNav({ user, authMode, open, onOpenChange }: Props)
                 <ThemeToggle />
               </div>
               <div className="my-3 border-t border-border" />
-              <button
-                onClick={() => void logout(authMode)}
-                className={`${itemClass} text-left`}
-              >
+              <button onClick={() => void logout(authMode)} className={`${itemClass} text-left`}>
                 <LogOut className="size-[18px]" strokeWidth={1.75} />
                 {t("nav.logout")}
               </button>
@@ -86,11 +62,7 @@ export default function MobileNav({ user, authMode, open, onOpenChange }: Props)
           ) : (
             <>
               <div className="my-3 border-t border-border" />
-              <a
-                href="/login"
-                className={itemClass}
-                onClick={() => onOpenChange(false)}
-              >
+              <a href="/login" className={itemClass} onClick={() => onOpenChange(false)}>
                 {t("nav.login")}
               </a>
             </>

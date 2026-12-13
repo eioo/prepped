@@ -15,7 +15,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname, search } = context.url;
 
   if (pathname !== BACKCHANNEL_LOGOUT && isCrossSiteForm(context.request, context.url)) {
-    return new Response(`Cross-site ${context.request.method} form submissions are forbidden`, { status: 403 });
+    return new Response(`Cross-site ${context.request.method} form submissions are forbidden`, {
+      status: 403,
+    });
   }
 
   if (isSimpleAuth && pathname === "/register") {
@@ -53,9 +55,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
       };
     } else {
       context.locals.user = null;
-      const open = pathname === "/login" || pathname === "/ready" || pathname.startsWith("/api/auth/");
+      const open =
+        pathname === "/login" || pathname === "/ready" || pathname.startsWith("/api/auth/");
       if (ssoEnabled && !open && !(await getUserFromApiToken(context.request))) {
-        const page = ["GET", "HEAD"].includes(context.request.method) && !pathname.startsWith("/api/");
+        const page =
+          ["GET", "HEAD"].includes(context.request.method) && !pathname.startsWith("/api/");
         return page
           ? context.redirect(`/api/auth/sso?redirect=${encodeURIComponent(pathname + search)}`)
           : new Response(null, { status: 401 });
@@ -63,9 +67,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  const locale = resolveLocale(context.locals.user?.locale)
-    ?? resolveLocale(import.meta.env.PUBLIC_UI_LOCALE)
-    ?? "en";
+  const locale =
+    resolveLocale(context.locals.user?.locale) ??
+    resolveLocale(import.meta.env.PUBLIC_UI_LOCALE) ??
+    "en";
 
   return runWithLocale(locale, () => next());
 });

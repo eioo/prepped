@@ -1,11 +1,13 @@
 const en = {
   "recipeFlow.title": "Cooking flow",
   "recipeFlow.loading": "Building the cooking flow…",
-  "recipeFlow.loadingHint": "This happens automatically in the background. You can already follow the steps below.",
+  "recipeFlow.loadingHint":
+    "This happens automatically in the background. You can already follow the steps below.",
   "recipeFlow.error": "The cooking flow could not be loaded.",
   "recipeFlow.staleError": "This recipe changed. Reload the page to see the latest version.",
   "recipeFlow.busyError": "Try again in a few minutes.",
-  "recipeFlow.unverifiedError": "A reliable flow could not be generated. Follow the original steps below.",
+  "recipeFlow.unverifiedError":
+    "A reliable flow could not be generated. Follow the original steps below.",
   "recipeFlow.tooLargeError": "This recipe is too long for a cooking flow.",
   "recipeFlow.retry": "Try again",
   "recipeFlow.signIn": "Sign in to generate this cooking flow.",
@@ -15,7 +17,8 @@ const en = {
   "recipeFlow.total": "{amount} in total",
   "recipeFlow.fromEarlier": "from “{label}”",
   "recipeFlow.fullStep": "Full step {n}",
-  "recipeFlow.scaledNote": "Ingredient totals are for {servings} servings. Step text and portions remain as written for {original}.",
+  "recipeFlow.scaledNote":
+    "Ingredient totals are for {servings} servings. Step text and portions remain as written for {original}.",
 
   // Site
   "site.title": "Prepped",
@@ -151,7 +154,8 @@ const en = {
   "import.importing": "Importing and structuring recipe...",
   "import.progressDirect": "Trying direct website import...",
   "import.progressBrowser": "Website blocked direct access. Retrying with browser rendering...",
-  "import.progressBrowserAdvanced": "Retrying with advanced page rendering (this can take longer)...",
+  "import.progressBrowserAdvanced":
+    "Retrying with advanced page rendering (this can take longer)...",
   "import.reviewMessage": "Recipe imported. Review and edit below before saving.",
   "import.startOver": "Start over",
   "import.backToOptions": "Back to import options",
@@ -160,7 +164,8 @@ const en = {
   "import.import": "Import",
   "import.pasteText": "Paste recipe text",
   "import.pasteTextDesc": "Paste recipe text from anywhere and we'll structure it for you",
-  "import.pasteTextPlaceholder": "Paste a recipe here...\n\nIngredients:\n- 200g flour\n- 100g sugar\n...\n\nSteps:\n1. Preheat oven...",
+  "import.pasteTextPlaceholder":
+    "Paste a recipe here...\n\nIngredients:\n- 200g flour\n- 100g sugar\n...\n\nSteps:\n1. Preheat oven...",
   "import.parseRecipe": "Parse recipe",
   "import.fromPhotoDesc": "Take a photo of a cookbook page or upload an image",
   "import.upload": "Upload",
@@ -412,9 +417,11 @@ const en = {
   "profile.regenerateToken": "Regenerate token",
   "profile.revokeToken": "Revoke token",
   "profile.cookingSuppliesExpandedByDefault": "Anne's secret setting",
-  "profile.cookingSuppliesExpandedByDefaultDesc": "When enabled, the cooking supplies section starts expanded on recipe pages.",
+  "profile.cookingSuppliesExpandedByDefaultDesc":
+    "When enabled, the cooking supplies section starts expanded on recipe pages.",
   "profile.dirkSecretModeEnabled": "Dirk's secret setting",
-  "profile.dirkSecretModeEnabledDesc": "Adds an extra spoonful of love to every recipe ingredient list and a sweet final step.",
+  "profile.dirkSecretModeEnabledDesc":
+    "Adds an extra spoonful of love to every recipe ingredient list and a sweet final step.",
   "profile.saved": "Saved",
   "profile.customizeHint": "Customize AI in {link}",
 } as const;

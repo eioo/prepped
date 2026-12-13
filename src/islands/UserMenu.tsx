@@ -59,13 +59,7 @@ export default function UserMenu({ user, authMode }: Props) {
         if (e.key === "Escape") setOpen(false);
       }}
     >
-      <Button
-        variant="ghost"
-        size="sm"
-        className="gap-2"
-        aria-expanded={open}
-        onClick={openMenu}
-      >
+      <Button variant="ghost" size="sm" className="gap-2" aria-expanded={open} onClick={openMenu}>
         <User className="size-4" strokeWidth={1.75} />
         <span>{user.name || user.email}</span>
       </Button>

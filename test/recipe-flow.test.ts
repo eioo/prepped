@@ -13,22 +13,64 @@ test("private recipe flows stay with their owner; published flows can be read", 
 });
 
 test("same-origin generation works behind HTTPS proxies and rejects cross-site calls", () => {
-  const proxied = new Request("http://prepped.localhost/api/recipes/1/flow", { headers: { origin: "https://prepped.localhost", "x-forwarded-proto": "https", "sec-fetch-site": "same-origin" } });
+  const proxied = new Request("http://prepped.localhost/api/recipes/1/flow", {
+    headers: {
+      origin: "https://prepped.localhost",
+      "x-forwarded-proto": "https",
+      "sec-fetch-site": "same-origin",
+    },
+  });
   expect(isFlowSameOrigin(proxied)).toBe(true);
-  expect(isFlowSameOrigin(new Request(proxied, { headers: { origin: "https://other.example", "x-forwarded-proto": "https" } }))).toBe(false);
-  expect(isFlowSameOrigin(new Request(proxied, { headers: { "sec-fetch-site": "cross-site" } }))).toBe(false);
+  expect(
+    isFlowSameOrigin(
+      new Request(proxied, {
+        headers: { origin: "https://other.example", "x-forwarded-proto": "https" },
+      }),
+    ),
+  ).toBe(false);
+  expect(
+    isFlowSameOrigin(new Request(proxied, { headers: { "sec-fetch-site": "cross-site" } })),
+  ).toBe(false);
 });
 
 const recipe: FlowRecipe = {
   title: "Baked potatoes",
   servings: 2,
-  ingredients: [{ name: "potatoes", amount: "200", unit: "g" }, { name: "parsley", amount: "5", unit: "g" }],
-  steps: [{ order: 1, instruction: "Bake potatoes at 200°C for 30 minutes. Garnish with parsley.", duration: 30 }],
+  ingredients: [
+    { name: "potatoes", amount: "200", unit: "g" },
+    { name: "parsley", amount: "5", unit: "g" },
+  ],
+  steps: [
+    {
+      order: 1,
+      instruction: "Bake potatoes at 200°C for 30 minutes. Garnish with parsley.",
+      duration: 30,
+    },
+  ],
 };
 const flow: RecipeFlow = {
   nodes: [
-    { id: "n1", label: "Bake potatoes", sourceStep: 1, sourceText: "Bake potatoes at 200°C for 30 minutes.", kind: "heat", inputs: [{ ref: "i1", portion: "all" }], ingredientIds: [1] },
-    { id: "n2", label: "Garnish", sourceStep: 1, sourceText: "Garnish with parsley.", kind: "finish", inputs: [{ ref: "n1", portion: "all" }, { ref: "i2", portion: "all" }], ingredientIds: [2] },
+    {
+      id: "n1",
+      label: "Bake potatoes",
+      sourceStep: 1,
+      sourceText: "Bake potatoes at 200°C for 30 minutes.",
+      kind: "heat",
+      inputs: [{ ref: "i1", portion: "all" }],
+      ingredientIds: [1],
+    },
+    {
+      id: "n2",
+      label: "Garnish",
+      sourceStep: 1,
+      sourceText: "Garnish with parsley.",
+      kind: "finish",
+      inputs: [
+        { ref: "n1", portion: "all" },
+        { ref: "i2", portion: "all" },
+      ],
+      ingredientIds: [2],
+    },
   ],
   warnings: [],
 };
@@ -43,32 +85,61 @@ test("accepts complete source-backed actions and rejects changed cooking facts",
 test("catches missing sub-actions even when their source step is covered", () => {
   const missing = { ...flow, nodes: flow.nodes.slice(0, 1) };
   const errors = validateRecipeFlow(recipe, missing).errors;
-  expect(errors.some(error => error.includes("uncovered source text"))).toBe(true);
-  expect(errors.some(error => error.includes("Ingredient i2"))).toBe(true);
+  expect(errors.some((error) => error.includes("uncovered source text"))).toBe(true);
+  expect(errors.some((error) => error.includes("Ingredient i2"))).toBe(true);
 });
 
 test("rejects garnish as an oven input in a combined bake-and-finish action", () => {
   const merged = structuredClone(flow);
-  merged.nodes = [{ ...merged.nodes[0], sourceText: recipe.steps[0].instruction, inputs: [{ ref: "i1", portion: "all" }, { ref: "i2", portion: "all" }], ingredientIds: [1, 2] }];
-  expect(validateRecipeFlow(recipe, merged).errors.some(error => error.includes("split baking"))).toBe(true);
+  merged.nodes = [
+    {
+      ...merged.nodes[0],
+      sourceText: recipe.steps[0].instruction,
+      inputs: [
+        { ref: "i1", portion: "all" },
+        { ref: "i2", portion: "all" },
+      ],
+      ingredientIds: [1, 2],
+    },
+  ];
+  expect(
+    validateRecipeFlow(recipe, merged).errors.some((error) => error.includes("split baking")),
+  ).toBe(true);
 });
 
 test("rejects cycles, dangling preparations, and invented ingredients", () => {
   const cycle = structuredClone(flow);
   cycle.nodes[0].inputs.push({ ref: "n2", portion: "all" });
-  expect(validateRecipeFlow(recipe, cycle).errors.some(error => error.includes("forward"))).toBe(true);
+  expect(validateRecipeFlow(recipe, cycle).errors.some((error) => error.includes("forward"))).toBe(
+    true,
+  );
   const disconnected = structuredClone(flow);
   disconnected.nodes[1].inputs = [{ ref: "i2", portion: "all" }];
-  expect(validateRecipeFlow(recipe, disconnected).errors.some(error => error.includes("Disconnected"))).toBe(true);
+  expect(
+    validateRecipeFlow(recipe, disconnected).errors.some((error) => error.includes("Disconnected")),
+  ).toBe(true);
   disconnected.nodes[1].ingredientIds.push(99);
-  expect(validateRecipeFlow(recipe, disconnected).errors.some(error => error.includes("unknown ingredient"))).toBe(true);
+  expect(
+    validateRecipeFlow(recipe, disconnected).errors.some((error) =>
+      error.includes("unknown ingredient"),
+    ),
+  ).toBe(true);
 });
 
 test("fingerprints invalidate edited recipes while tolerating top-level property order", () => {
   const original = recipeFlowFingerprint(recipe);
-  expect(original).toBe(recipeFlowFingerprint({ steps: recipe.steps, ingredients: recipe.ingredients, title: recipe.title, servings: recipe.servings }));
+  expect(original).toBe(
+    recipeFlowFingerprint({
+      steps: recipe.steps,
+      ingredients: recipe.ingredients,
+      title: recipe.title,
+      servings: recipe.servings,
+    }),
+  );
   expect(original).not.toBe(recipeFlowFingerprint({ ...recipe, servings: 4 }));
-  expect(original).not.toBe(recipeFlowFingerprint({ ...recipe, steps: [{ order: 1, instruction: "Different recipe" }] }));
+  expect(original).not.toBe(
+    recipeFlowFingerprint({ ...recipe, steps: [{ order: 1, instruction: "Different recipe" }] }),
+  );
 });
 
 test("retries invalid generation once and never accepts an unverified graph", async () => {
@@ -78,49 +149,84 @@ test("retries invalid generation once and never accepts an unverified graph", as
   const fakeFetch = async (_url: string | URL | Request, options?: RequestInit) => {
     calls++;
     efforts.push(JSON.parse(String(options?.body)).reasoning.effort);
-    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(calls === 1 ? broken : flow) } }] }));
+    return new Response(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(calls === 1 ? broken : flow) } }],
+      }),
+    );
   };
-  const result = await generateRecipeFlow(recipe, { apiKey: "test", baseUrl: "https://example.invalid", fetch: fakeFetch });
+  const result = await generateRecipeFlow(recipe, {
+    apiKey: "test",
+    baseUrl: "https://example.invalid",
+    fetch: fakeFetch,
+  });
   expect(calls).toBe(2);
   expect(efforts).toEqual(["low", "medium"]);
   expect(result.attempts[0].errors.length > 0).toBe(true);
   expect(result.flow).toEqual(flow);
   let invalidCalls = 0;
-  await expect(generateRecipeFlow(recipe, { apiKey: "test", baseUrl: "https://example.invalid", fetch: async () => {
-    invalidCalls++;
-    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(broken) } }] }));
-  } })).rejects.toThrow(RecipeFlowGenerationError);
+  await expect(
+    generateRecipeFlow(recipe, {
+      apiKey: "test",
+      baseUrl: "https://example.invalid",
+      fetch: async () => {
+        invalidCalls++;
+        return new Response(
+          JSON.stringify({ choices: [{ message: { content: JSON.stringify(broken) } }] }),
+        );
+      },
+    }),
+  ).rejects.toThrow(RecipeFlowGenerationError);
   expect(invalidCalls).toBe(2);
 });
 
 test("concurrent requests share one generation, and failures release their job", async () => {
   let calls = 0;
   let release!: (flow: RecipeFlow) => void;
-  const generate = () => { calls++; return new Promise<RecipeFlow>(resolve => { release = resolve; }); };
+  const generate = () => {
+    calls++;
+    return new Promise<RecipeFlow>((resolve) => {
+      release = resolve;
+    });
+  };
   const first = runRecipeFlowJob("test:dedupe", generate);
   const second = runRecipeFlowJob("test:dedupe", generate);
   await Promise.resolve();
   release(flow);
   expect(await first).toEqual(await second);
   expect(calls).toBe(1);
-  await expect(runRecipeFlowJob("test:failure", async () => { throw new Error("test"); })).rejects.toThrow();
+  await expect(
+    runRecipeFlowJob("test:failure", async () => {
+      throw new Error("test");
+    }),
+  ).rejects.toThrow();
   expect(await runRecipeFlowJob("test:failure", async () => flow)).toEqual(flow);
 });
 
 test("burst saves queue after three active generations and share queued work", async () => {
   const started: number[] = [];
   const release: Array<() => void> = [];
-  const jobs = Array.from({ length: 5 }, (_, index) => runRecipeFlowJob(`test:queue:${index}`, async () => {
-    started.push(index);
-    await new Promise<void>(resolve => { release[index] = resolve; });
-    if (index === 0) throw new Error("provider failed");
-    return flow;
-  }));
-  const failed = jobs[0].then(
-    () => { throw new Error("expected the first job to fail"); },
-    (error: Error) => { expect(error.message).toMatch(/provider failed/); },
+  const jobs = Array.from({ length: 5 }, (_, index) =>
+    runRecipeFlowJob(`test:queue:${index}`, async () => {
+      started.push(index);
+      await new Promise<void>((resolve) => {
+        release[index] = resolve;
+      });
+      if (index === 0) throw new Error("provider failed");
+      return flow;
+    }),
   );
-  const shared = runRecipeFlowJob("test:queue:3", async () => { throw new Error("duplicate generation"); });
+  const failed = jobs[0].then(
+    () => {
+      throw new Error("expected the first job to fail");
+    },
+    (error: Error) => {
+      expect(error.message).toMatch(/provider failed/);
+    },
+  );
+  const shared = runRecipeFlowJob("test:queue:3", async () => {
+    throw new Error("duplicate generation");
+  });
   expect(shared).toBe(jobs[3]);
   expect(isRecipeFlowPending("test:queue:4")).toBe(true);
   await Promise.resolve();

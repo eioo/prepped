@@ -1,0 +1,17 @@
+{
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "all",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "dist/**",
+    ".astro/**",
+    "drizzle/**",
+    "data/**",
+    "public/**",
+    "src/**/*.astro"
+  ]
+}

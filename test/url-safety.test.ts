@@ -18,10 +18,12 @@ test("rejects local and private network targets", async () => {
 });
 
 test("validates redirect destinations before following them", async () => {
-  spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, {
-    status: 302,
-    headers: { location: "http://127.0.0.1/private" },
-  }));
+  spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(null, {
+      status: 302,
+      headers: { location: "http://127.0.0.1/private" },
+    }),
+  );
 
   await expect(fetchPublicHttpUrl("https://93.184.216.34/recipe")).rejects.toThrow(UnsafeUrlError);
 });

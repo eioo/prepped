@@ -6,9 +6,10 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 const { privateKey, publicKey } = await generateKeyPair("RS256");
 const server = createServer(async (request, response) => {
   const issuer = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const body = request.url === "/jwks"
-    ? { keys: [{ ...(await exportJWK(publicKey)), kid: "k1", alg: "RS256" }] }
-    : { end_session_endpoint: `${issuer}/end`, jwks_uri: `${issuer}/jwks` };
+  const body =
+    request.url === "/jwks"
+      ? { keys: [{ ...(await exportJWK(publicKey)), kid: "k1", alg: "RS256" }] }
+      : { end_session_endpoint: `${issuer}/end`, jwks_uri: `${issuer}/jwks` };
   response.setHeader("content-type", "application/json").end(JSON.stringify(body));
 });
 await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

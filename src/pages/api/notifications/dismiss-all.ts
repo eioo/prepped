@@ -8,7 +8,8 @@ export const POST: APIRoute = async ({ locals }) => {
     return json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const dismissed = db.update(notifications)
+  const dismissed = db
+    .update(notifications)
     .set({ readAt: sql`unixepoch()` })
     .where(and(eq(notifications.recipientId, locals.user.id), isNull(notifications.readAt)))
     .returning({ id: notifications.id })

@@ -13,7 +13,7 @@ services:
     volumes:
       - ${PREPPED_DATA_MOUNT:-prepped-data}:/app/data
     env_file:
-      - .env
+      - ${PREPPED_ENV_FILE:-.env}
     environment:
       - HOST=0.0.0.0
       - PORT=4321

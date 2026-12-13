@@ -4,7 +4,7 @@ import { slugify } from "./slugify";
 import { eq, and } from "drizzle-orm";
 import { getDefaultCollections, defaultTags } from "./defaults";
 
-export function seedTags() {
+function seedTags() {
   for (const name of defaultTags) {
     const slug = slugify(name);
     if (!slug) continue;

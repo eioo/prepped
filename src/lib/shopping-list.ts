@@ -1,4 +1,4 @@
-export interface RecipeShoppingListItem {
+interface RecipeShoppingListItem {
   type: "recipe";
   recipeId: number;
   servings: number;
@@ -74,7 +74,7 @@ function normalizeManualItem(raw: Record<string, unknown>): ManualShoppingListIt
   };
 }
 
-export function normalizeShoppingListItems(raw: unknown): ShoppingListItem[] {
+function normalizeShoppingListItems(raw: unknown): ShoppingListItem[] {
   if (!Array.isArray(raw)) {
     return [];
   }
@@ -95,7 +95,7 @@ export function normalizeShoppingListItems(raw: unknown): ShoppingListItem[] {
   });
 }
 
-export function normalizeOrganizedCategories(raw: unknown): OrganizedCategory[] | null {
+function normalizeOrganizedCategories(raw: unknown): OrganizedCategory[] | null {
   if (!Array.isArray(raw)) {
     return null;
   }
@@ -134,7 +134,7 @@ export function normalizeOrganizedCategories(raw: unknown): OrganizedCategory[] 
   return categories.length > 0 ? categories : null;
 }
 
-export function normalizeCheckedItems(raw: unknown): string[] {
+function normalizeCheckedItems(raw: unknown): string[] {
   if (!Array.isArray(raw)) {
     return [];
   }

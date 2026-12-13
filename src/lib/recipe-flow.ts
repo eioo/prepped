@@ -37,7 +37,6 @@ export const recipeFlowSchema = z.object({
 });
 
 export type RecipeFlow = z.infer<typeof recipeFlowSchema>;
-export type FlowNode = RecipeFlow["nodes"][number];
 
 export function validateRecipeFlow(recipe: FlowRecipe, value: unknown) {
   const parsed = recipeFlowSchema.safeParse(value);

@@ -1,6 +1,6 @@
 import { resolveLocale } from "./i18n";
 
-export const defaultCollectionsByLocale = {
+const defaultCollectionsByLocale = {
   en: [
     "🍽️ Mains",
     "🥗 Salads",
@@ -38,8 +38,6 @@ export const defaultCollectionsByLocale = {
     "🍪 Leivonta",
   ],
 } as const;
-
-export const defaultCollections = defaultCollectionsByLocale.en;
 
 export function getDefaultCollections(locale?: string): readonly string[] {
   return defaultCollectionsByLocale[resolveLocale(locale) ?? "en"];

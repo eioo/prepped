@@ -122,10 +122,6 @@ function getConfiguredChatModels(): ChatModelCandidate[] {
   }));
 }
 
-export function getChatModel() {
-  return getConfiguredChatModels()[0].model;
-}
-
 function toErrorMessage(error: unknown) {
   if (error instanceof Error) return error.message;
   if (typeof error === "string") return error;

@@ -5,11 +5,11 @@ import { users } from "./schema";
 
 type AppUser = NonNullable<App.Locals["user"]>;
 
-export function hashApiToken(token: string) {
+function hashApiToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export function maskApiToken(token: string) {
+function maskApiToken(token: string) {
   return `${token.slice(0, 8)}...${token.slice(-4)}`;
 }
 
@@ -31,10 +31,6 @@ function readBearerToken(request: Request) {
   if (scheme?.toLowerCase() !== "bearer" || !token?.trim()) return null;
 
   return token.trim();
-}
-
-export function isBearerAuthRequest(request: Request) {
-  return Boolean(readBearerToken(request));
 }
 
 export async function getUserFromApiToken(request: Request): Promise<AppUser | null> {

@@ -17,7 +17,7 @@ export function getUnsplashAccessKey() {
   return (import.meta.env.UNSPLASH_ACCESS_KEY || process.env.UNSPLASH_ACCESS_KEY || "").trim();
 }
 
-export function appendUnsplashReferral(url: string) {
+function appendUnsplashReferral(url: string) {
   const target = new URL(url);
   target.searchParams.set("utm_source", UNSPLASH_REFERRAL_SOURCE);
   target.searchParams.set("utm_medium", "referral");

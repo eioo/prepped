@@ -3,9 +3,6 @@ import { db } from "./db";
 import { shoppingLists } from "./schema";
 import {
   createEmptyShoppingListState,
-  normalizeCheckedItems,
-  normalizeOrganizedCategories,
-  normalizeShoppingListItems,
   normalizeShoppingListState,
   type ShoppingListState,
 } from "./shopping-list";
@@ -85,37 +82,4 @@ export function clearShoppingListStateForUser(userId: string): ShoppingListState
     .run();
 
   return state;
-}
-
-export function saveOrganizedShoppingListForUser(
-  userId: string,
-  organized: unknown,
-  organizedFor: unknown,
-  checked: unknown,
-): ShoppingListState {
-  const current = getShoppingListStateForUser(userId);
-  const next: ShoppingListState = {
-    items: current.items,
-    organized: normalizeOrganizedCategories(organized),
-    organizedFor: typeof organizedFor === "string" && organizedFor.trim() ? organizedFor : null,
-    checked: normalizeCheckedItems(checked),
-  };
-
-  return saveShoppingListStateForUser(userId, next);
-}
-
-export function saveShoppingListItemsForUser(
-  userId: string,
-  items: unknown,
-  checked: unknown,
-): ShoppingListState {
-  const current = getShoppingListStateForUser(userId);
-  const next: ShoppingListState = {
-    items: normalizeShoppingListItems(items),
-    organized: current.organized,
-    organizedFor: current.organizedFor,
-    checked: normalizeCheckedItems(checked),
-  };
-
-  return saveShoppingListStateForUser(userId, next);
 }

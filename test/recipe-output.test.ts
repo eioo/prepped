@@ -8,7 +8,7 @@ type JsonObjectSchema = {
 };
 
 function expectAllPropertiesRequired(schema: JsonObjectSchema) {
-  expect([...schema.required].sort()).toEqual(Object.keys(schema.properties).sort());
+  expect(schema.required.toSorted()).toEqual(Object.keys(schema.properties).toSorted());
 }
 
 test("recipe AI schema requires every structured output property", () => {

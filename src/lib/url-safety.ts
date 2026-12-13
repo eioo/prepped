@@ -60,6 +60,22 @@ function parseIPv4Tail(group: string): [number, number] | null {
   return [(nums[0] << 8) | nums[1], (nums[2] << 8) | nums[3]];
 }
 
+function normalizeIPv6Parts(parts: string[]) {
+  const out: number[] = [];
+  for (const part of parts) {
+    if (part.includes(".")) {
+      const tail = parseIPv4Tail(part);
+      if (!tail) return null;
+      out.push(...tail);
+      continue;
+    }
+    const value = Number.parseInt(part, 16);
+    if (Number.isNaN(value) || value < 0 || value > 0xffff) return null;
+    out.push(value);
+  }
+  return out;
+}
+
 function expandIPv6(ip: string): number[] | null {
   const [leftRaw, rightRaw] = ip.split("::");
   if (ip.includes("::") && rightRaw === undefined) return null;
@@ -67,24 +83,8 @@ function expandIPv6(ip: string): number[] | null {
   const left = leftRaw ? leftRaw.split(":").filter(Boolean) : [];
   const right = rightRaw ? rightRaw.split(":").filter(Boolean) : [];
 
-  const normalize = (parts: string[]) => {
-    const out: number[] = [];
-    for (const part of parts) {
-      if (part.includes(".")) {
-        const tail = parseIPv4Tail(part);
-        if (!tail) return null;
-        out.push(...tail);
-        continue;
-      }
-      const value = Number.parseInt(part, 16);
-      if (Number.isNaN(value) || value < 0 || value > 0xffff) return null;
-      out.push(value);
-    }
-    return out;
-  };
-
-  const leftNums = normalize(left);
-  const rightNums = normalize(right);
+  const leftNums = normalizeIPv6Parts(left);
+  const rightNums = normalizeIPv6Parts(right);
   if (!leftNums || !rightNums) return null;
 
   if (!ip.includes("::")) {

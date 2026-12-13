@@ -87,7 +87,9 @@ for (const name of tagNames) {
 // Build tag lookup
 const tagLookup: Record<string, number> = {};
 for (const name of tagNames) {
-  const row = sqlite.prepare("SELECT id FROM tags WHERE slug = ?").get(slugify(name)) as any;
+  const row = sqlite.prepare("SELECT id FROM tags WHERE slug = ?").get(slugify(name)) as
+    | { id: number }
+    | undefined;
   if (row) tagLookup[slugify(name)] = row.id;
 }
 
@@ -122,7 +124,7 @@ console.log("Created default collections for all users");
 function getCollectionId(userId: string, slug: string): number | undefined {
   const row = sqlite
     .prepare("SELECT id FROM collections WHERE slug = ? AND created_by = ?")
-    .get(slug, userId) as any;
+    .get(slug, userId) as { id: number } | undefined;
   return row?.id;
 }
 
@@ -728,16 +730,16 @@ for (const f of forks) {
   // Copy tags from source
   const sourceTags = sqlite
     .prepare("SELECT tag_id FROM recipe_tags WHERE recipe_id = ?")
-    .all(sourceId) as any[];
+    .all(sourceId) as { tag_id: number }[];
   for (const row of sourceTags) {
     insertRecipeTag.run(forkId, row.tag_id);
   }
 
-  const sourceRecipe = sqlite
-    .prepare("SELECT title FROM recipes WHERE id = ?")
-    .get(sourceId) as any;
+  const sourceRecipe = sqlite.prepare("SELECT title FROM recipes WHERE id = ?").get(sourceId) as
+    | { title: string }
+    | undefined;
   const forkUserData = usersData.find((u) => u.id === f.forkUser)!;
-  console.log(`  Forked: ${sourceRecipe.title} → ${forkUserData.name}`);
+  console.log(`  Forked: ${sourceRecipe?.title ?? "unknown"} → ${forkUserData.name}`);
 }
 
 // --- Cook logs ---

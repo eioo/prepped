@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import { t } from "@/lib/i18n";
 
@@ -36,7 +36,7 @@ export default function NotificationMenu() {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const isMutatingRef = useRef(false);
 
-  async function load() {
+  const load = useCallback(async () => {
     if (isMutatingRef.current) return;
     const res = await fetch("/api/notifications", {
       cache: "no-store",
@@ -47,13 +47,13 @@ export default function NotificationMenu() {
     setItems(data.notifications || []);
     setUnread(data.unread || 0);
     setLoaded(true);
-  }
+  }, []);
 
   useEffect(() => {
     load();
     const interval = window.setInterval(load, 60000);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [load]);
 
   useEffect(() => {
     function onPointerDown(event: PointerEvent) {

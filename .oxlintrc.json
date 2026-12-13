@@ -7,6 +7,7 @@
   },
   "rules": {
     "no-console": ["warn", { "allow": ["error", "warn"] }],
+    "no-underscore-dangle": ["warn", { "allow": ["_dndId"] }],
     "typescript/no-explicit-any": "warn",
     "typescript/triple-slash-reference": "off",
     "react/react-in-jsx-scope": "off",
@@ -25,5 +26,13 @@
     "data/**",
     "public/**",
     "src/**/*.astro"
+  ],
+  "overrides": [
+    {
+      "files": ["scripts/**"],
+      "rules": {
+        "no-console": "off"
+      }
+    }
   ]
 }

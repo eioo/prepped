@@ -40,6 +40,31 @@ interface Props {
   hoursLabel?: string;
 }
 
+function difficultyLabel(d: string) {
+  if (d === "easy") return t("recipe.easy");
+  if (d === "medium") return t("recipe.medium");
+  if (d === "hard") return t("recipe.hard");
+  return d;
+}
+
+function getRecipeHref(recipe: Recipe) {
+  // If user has forked this recipe, link to their fork
+  if (recipe.forkSlug) {
+    return `/recipes/${recipe.forkSlug}`;
+  }
+  // Saved recipes from other users link to the original
+  if (recipe.savedByUser && recipe.createdBy) {
+    return `/users/${recipe.createdBy}/recipes/${recipe.slug}`;
+  }
+  return `/recipes/${recipe.slug}`;
+}
+
+// Saved recipes say whose they are and whether there is already a fork
+function savedLabel(recipe: Recipe) {
+  if (!recipe.savedByUser) return null;
+  return recipe.forkSlug ? t("recipe.alreadyForked") : t("recipe.savedBadge");
+}
+
 export default function RecipeSearch({
   recipes,
   communityRecipes = [],
@@ -81,31 +106,6 @@ export default function RecipeSearch({
             r.authorName?.toLowerCase().includes(q),
         )
       : [];
-
-  const difficultyLabel = (d: string) => {
-    if (d === "easy") return t("recipe.easy");
-    if (d === "medium") return t("recipe.medium");
-    if (d === "hard") return t("recipe.hard");
-    return d;
-  };
-
-  const getRecipeHref = (recipe: Recipe) => {
-    // If user has forked this recipe, link to their fork
-    if (recipe.forkSlug) {
-      return `/recipes/${recipe.forkSlug}`;
-    }
-    // Saved recipes from other users link to the original
-    if (recipe.savedByUser && recipe.createdBy) {
-      return `/users/${recipe.createdBy}/recipes/${recipe.slug}`;
-    }
-    return `/recipes/${recipe.slug}`;
-  };
-
-  // Saved recipes say whose they are and whether there is already a fork
-  const savedLabel = (recipe: Recipe) => {
-    if (!recipe.savedByUser) return null;
-    return recipe.forkSlug ? t("recipe.alreadyForked") : t("recipe.savedBadge");
-  };
 
   function tile(
     recipe: Recipe | CommunityRecipe,

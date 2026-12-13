@@ -9,7 +9,11 @@ export function isRecipeFlowPending(key: string) {
 }
 
 function drain() {
-  while (active < 3 && waiting.length) waiting.shift()!();
+  while (active < 3 && waiting.length > 0) {
+    const start = waiting.shift()!;
+    active++;
+    start();
+  }
 }
 
 export function runRecipeFlowJob(key: string, generate: () => Promise<RecipeFlow>) {
@@ -17,7 +21,6 @@ export function runRecipeFlowJob(key: string, generate: () => Promise<RecipeFlow
   if (existing) return existing;
   const job = new Promise<RecipeFlow>((resolve, reject) => {
     waiting.push(() => {
-      active++;
       Promise.resolve()
         .then(generate)
         .finally(() => {

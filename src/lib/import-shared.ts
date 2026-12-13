@@ -62,7 +62,7 @@ export function getImportContext(userId: string) {
     .from(collections)
     .where(eq(collections.createdBy, userId))
     .all();
-  const existingTagNames = existingTags.map((t) => t.name);
+  const existingTagNames = existingTags.map((tag) => tag.name);
   const existingCollectionNames = existingCollections.map((c) => c.name);
   const defaultCollectionNames = getDefaultCollections(getLocale());
 

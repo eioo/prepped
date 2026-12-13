@@ -11,7 +11,7 @@ export class AIConfigError extends Error {
   }
 }
 
-let _openrouter: ReturnType<typeof createOpenAI> | null = null;
+let openrouter: ReturnType<typeof createOpenAI> | null = null;
 
 const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 const DEFAULT_OPENROUTER_PRIMARY_MODEL = "openai/gpt-luna-latest";
@@ -89,7 +89,7 @@ function getConfiguredOpenRouterModels() {
 }
 
 function getOpenRouter() {
-  if (!_openrouter) {
+  if (!openrouter) {
     const headers: Record<string, string> = {};
     const appUrl = (import.meta.env.BETTER_AUTH_URL || process.env.BETTER_AUTH_URL || "").trim();
     const appName = (
@@ -101,13 +101,13 @@ function getOpenRouter() {
     if (appUrl) headers["HTTP-Referer"] = appUrl;
     if (appName) headers["X-Title"] = appName;
 
-    _openrouter = createOpenAI({
+    openrouter = createOpenAI({
       apiKey: resolveOpenRouterApiKey(),
       baseURL: resolveOpenRouterBaseUrl(),
       headers,
     });
   }
-  return _openrouter;
+  return openrouter;
 }
 
 type ChatModelCandidate = {

@@ -15,14 +15,16 @@ interface Props {
 function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.addEventListener("load", () => {
       if (typeof reader.result === "string") {
         resolve(reader.result);
         return;
       }
       reject(new Error("Failed to read file"));
-    };
-    reader.onerror = () => reject(reader.error || new Error("Failed to read file"));
+    });
+    reader.addEventListener("error", () =>
+      reject(reader.error || new Error("Failed to read file")),
+    );
     reader.readAsDataURL(file);
   });
 }
@@ -56,14 +58,14 @@ function loadImageFromFile(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => {
+    img.addEventListener("load", () => {
       URL.revokeObjectURL(objectUrl);
       resolve(img);
-    };
-    img.onerror = () => {
+    });
+    img.addEventListener("error", () => {
       URL.revokeObjectURL(objectUrl);
       reject(new Error("Could not decode image"));
-    };
+    });
     img.src = objectUrl;
   });
 }
@@ -126,9 +128,9 @@ export default function ImageUpload({ value, onChange, subdir = "recipes" }: Pro
     setError("");
     setUploading(true);
 
-    const uploadFile = await normalizeImageForUpload(file);
+    const normalizedFile = await normalizeImageForUpload(file);
     const formData = new FormData();
-    formData.append("file", uploadFile);
+    formData.append("file", normalizedFile);
     formData.append("subdir", subdir);
 
     try {
@@ -139,11 +141,11 @@ export default function ImageUpload({ value, onChange, subdir = "recipes" }: Pro
 
       // Some deployment WAF/proxies block multipart uploads with 403; retry as JSON.
       if (res.status === 403) {
-        const image = await fileToDataUrl(uploadFile);
+        const image = await fileToDataUrl(normalizedFile);
         res = await fetchWithTimeout("/api/images/upload", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image, subdir, mimeType: uploadFile.type }),
+          body: JSON.stringify({ image, subdir, mimeType: normalizedFile.type }),
         });
       }
 

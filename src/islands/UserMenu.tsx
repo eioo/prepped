@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { User, LogOut, Settings } from "lucide-react";
 import { t } from "@/lib/i18n";
@@ -13,12 +13,12 @@ export default function UserMenu({ user, authMode }: Props) {
   const [open, setOpen] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
 
-  function clearCloseTimer() {
+  const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
-  }
+  }, []);
 
   function openMenu() {
     clearCloseTimer();
@@ -34,7 +34,7 @@ export default function UserMenu({ user, authMode }: Props) {
 
   useEffect(() => {
     return () => clearCloseTimer();
-  }, []);
+  }, [clearCloseTimer]);
 
   if (!user) {
     return (

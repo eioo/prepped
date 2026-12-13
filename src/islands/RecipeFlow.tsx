@@ -93,7 +93,7 @@ function buildMatrix(flow: RecipeFlowGraph, ingredients: FlowRecipe["ingredients
   const firstFoodStep = flow.nodes.find((node) => node.kind !== "setup")?.sourceStep ?? Infinity;
   const setup = standaloneSetup.filter((node) => node.sourceStep <= firstFoodStep);
   const laterSetup = new Map<string, FlowNode[]>();
-  for (const node of standaloneSetup.filter((node) => !setup.includes(node))) {
+  for (const node of standaloneSetup.filter((candidate) => !setup.includes(candidate))) {
     const next = flow.nodes.find(
       (candidate) =>
         candidate.kind !== "setup" &&
@@ -151,7 +151,7 @@ function buildMatrix(flow: RecipeFlowGraph, ingredients: FlowRecipe["ingredients
     const start = row;
     const inputs = [
       ...inputsOf(node),
-      ...(laterSetup.get(node.id) ?? []).map((setup) => ({ ref: setup.id, portion: "" })),
+      ...(laterSetup.get(node.id) ?? []).map((item) => ({ ref: item.id, portion: "" })),
     ];
     const children = inputs
       .map((input) => visit(input.ref, input.portion, ref))

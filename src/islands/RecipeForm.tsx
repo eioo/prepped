@@ -60,7 +60,7 @@ function withStepDndId(step: Step): StepWithId {
   return { ...step, _dndId: `step-${++nextId}` };
 }
 
-interface RecipeData {
+export interface RecipeData {
   id?: number;
   title: string;
   description?: string;
@@ -498,7 +498,9 @@ export default function RecipeForm({
       });
       const tag = await res.json();
       if (tag.id) {
-        setAvailableTags((prev) => (prev.some((t) => t.id === tag.id) ? prev : [...prev, tag]));
+        setAvailableTags((prev) =>
+          prev.some((existing) => existing.id === tag.id) ? prev : [...prev, tag],
+        );
         setSelectedTags((prev) => (prev.includes(tag.id) ? prev : [...prev, tag.id]));
         setNewTagName("");
       }

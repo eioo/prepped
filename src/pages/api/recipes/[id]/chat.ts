@@ -43,12 +43,12 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
   }
 
   const dirkSecretModeEnabled = userRow?.dirkSecretModeEnabled ?? false;
-  const ingredients = applyDirkSecretIngredients(recipe.ingredients as any[], dirkSecretModeEnabled)
-    .map((i: any) => `${i.amount} ${i.unit} ${i.name}`.trim())
+  const ingredients = applyDirkSecretIngredients(recipe.ingredients, dirkSecretModeEnabled)
+    .map((i) => `${i.amount} ${i.unit} ${i.name}`.trim())
     .join("\n");
 
-  const steps = applyDirkSecretSteps(recipe.steps as any[], dirkSecretModeEnabled)
-    .map((s: any) => `${s.order}. ${s.instruction}`)
+  const steps = applyDirkSecretSteps(recipe.steps, dirkSecretModeEnabled)
+    .map((s) => `${s.order}. ${s.instruction}`)
     .join("\n");
 
   const systemPrompt = `You are a helpful cooking assistant.${userChatInstruction} You have full knowledge of the following recipe and can answer questions about it - substitutions, technique tips, serving suggestions, dietary adaptations, etc. Be concise and practical.

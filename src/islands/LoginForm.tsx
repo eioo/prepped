@@ -17,6 +17,27 @@ function normalizeRedirectPath(value?: string): string {
   return value.startsWith("/") && !value.startsWith("//") ? value : "/";
 }
 
+async function postAuth(path: string, payload: Record<string, string>) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (response.ok) return null;
+
+  try {
+    const body = await response.json();
+    if (body?.message && typeof body.message === "string") {
+      return body.message;
+    }
+  } catch {
+    // Ignore parsing errors and use fallback below.
+  }
+
+  return t("auth.errorAuth");
+}
+
 export default function LoginForm({
   redirect,
   inviteRequired,
@@ -33,27 +54,6 @@ export default function LoginForm({
   const [inviteCode, setInviteCode] = useState("");
   const [error, setError] = useState(ssoFailed ? t("auth.errorSso") : "");
   const [loading, setLoading] = useState(false);
-
-  async function postAuth(path: string, payload: Record<string, string>) {
-    const response = await fetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    if (response.ok) return null;
-
-    try {
-      const body = await response.json();
-      if (body?.message && typeof body.message === "string") {
-        return body.message;
-      }
-    } catch {
-      // Ignore parsing errors and use fallback below.
-    }
-
-    return t("auth.errorAuth");
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

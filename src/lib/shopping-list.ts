@@ -221,8 +221,8 @@ export function parseOrganizedFor(value: string | null | undefined): OrganizedFo
 }
 
 export function listSignature(items: ShoppingListItem[]): string {
-  return [...items]
-    .sort((a, b) => {
+  return items
+    .toSorted((a, b) => {
       if (a.type !== b.type) {
         return a.type.localeCompare(b.type);
       }

@@ -20,6 +20,22 @@ interface Props {
   apiTokenLastUsedAt: string;
 }
 
+function formatDateTime(value: string) {
+  if (!value) return "";
+
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(value));
+  } catch {
+    return value;
+  }
+}
+
 export default function ProfileForm({
   importPrompt: initialImport,
   chatPrompt: initialChat,
@@ -272,22 +288,6 @@ export default function ProfileForm({
 
     if (nextValue && !dirkSecretModeEnabled) {
       launchYellowConfetti();
-    }
-  }
-
-  function formatDateTime(value: string) {
-    if (!value) return "";
-
-    try {
-      return new Intl.DateTimeFormat(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(new Date(value));
-    } catch {
-      return value;
     }
   }
 

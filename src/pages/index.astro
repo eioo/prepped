@@ -5,6 +5,7 @@ import RecipeCard from "../components/RecipeCard.astro";
 import { db } from "../lib/db";
 import { recipes, cookLogs, users } from "../lib/schema";
 import { desc, eq, count, ne, and } from "drizzle-orm";
+import { recipeCardColumns } from "../lib/recipe-listing";
 import { t, formatDate } from "../lib/i18n";
 
 const user = Astro.locals.user;
@@ -31,15 +32,7 @@ if (user) {
 
   communityRecipes = db
     .select({
-      id: recipes.id,
-      title: recipes.title,
-      slug: recipes.slug,
-      description: recipes.description,
-      imageUrl: recipes.imageUrl,
-      prepTime: recipes.prepTime,
-      cookTime: recipes.cookTime,
-      difficulty: recipes.difficulty,
-      createdBy: recipes.createdBy,
+      ...recipeCardColumns,
       authorName: users.name,
     })
     .from(recipes)
@@ -73,15 +66,7 @@ if (user) {
   // Logged-out: show all recent for the landing
   communityRecipes = db
     .select({
-      id: recipes.id,
-      title: recipes.title,
-      slug: recipes.slug,
-      description: recipes.description,
-      imageUrl: recipes.imageUrl,
-      prepTime: recipes.prepTime,
-      cookTime: recipes.cookTime,
-      difficulty: recipes.difficulty,
-      createdBy: recipes.createdBy,
+      ...recipeCardColumns,
       authorName: users.name,
     })
     .from(recipes)

@@ -5,6 +5,7 @@ import { db } from "../../lib/db";
 import { tags, recipeTags, recipes } from "../../lib/schema";
 import { eq, and, or } from "drizzle-orm";
 import PageHeader from "../../components/PageHeader.astro";
+import { recipeCardColumns, recipeHref } from "../../lib/recipe-listing";
 import { t } from "../../lib/i18n";
 
 if (!Astro.locals.user) {
@@ -18,17 +19,7 @@ if (!tag) {
 }
 
 const tagRecipes = db
-  .select({
-    id: recipes.id,
-    title: recipes.title,
-    slug: recipes.slug,
-    description: recipes.description,
-    imageUrl: recipes.imageUrl,
-    prepTime: recipes.prepTime,
-    cookTime: recipes.cookTime,
-    difficulty: recipes.difficulty,
-    createdBy: recipes.createdBy,
-  })
+  .select(recipeCardColumns)
   .from(recipeTags)
   .innerJoin(recipes, eq(recipeTags.recipeId, recipes.id))
   .where(and(
@@ -38,7 +29,7 @@ const tagRecipes = db
   .all()
   .map((r) => ({
     ...r,
-    href: r.createdBy === Astro.locals.user!.id ? `/recipes/${r.slug}` : `/users/${r.createdBy}/recipes/${r.slug}`,
+    href: recipeHref(r, Astro.locals.user!.id),
   }));
 ---
 

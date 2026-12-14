@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "./db";
 import {
   collections,
@@ -13,6 +13,7 @@ import {
 } from "./schema";
 import { buildRecipePlainText, groupRecipeIngredients } from "./recipe-export";
 import { applyDirkSecretRecipeMode } from "./recipe-secrets";
+import { loadCollectionCounts } from "./recipe-listing";
 import { t } from "./i18n";
 
 export interface RecipeDetailOptions {
@@ -47,18 +48,7 @@ function loadViewerCollections(viewerId: string) {
 
   if (rows.length === 0) return [];
 
-  const counts = db
-    .select({ collectionId: recipeCollections.collectionId, count: count() })
-    .from(recipeCollections)
-    .where(
-      inArray(
-        recipeCollections.collectionId,
-        rows.map((row) => row.id),
-      ),
-    )
-    .groupBy(recipeCollections.collectionId)
-    .all();
-  const countByCollection = new Map(counts.map((row) => [row.collectionId, row.count]));
+  const countByCollection = loadCollectionCounts(rows.map((row) => row.id));
 
   return rows
     .map((row) => ({ ...row, recipeCount: countByCollection.get(row.id) ?? 0 }))

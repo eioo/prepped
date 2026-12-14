@@ -5,6 +5,7 @@ import { collections, favorites, recipeCollections, recipes } from "../../lib/sc
 import { eq, count, desc, and, inArray, isNotNull } from "drizzle-orm";
 import PageHeader from "../../components/PageHeader.astro";
 import { Heart } from "lucide-react";
+import { loadCollectionCounts } from "../../lib/recipe-listing";
 import { t } from "../../lib/i18n";
 
 if (!Astro.locals.user) {
@@ -20,19 +21,7 @@ const allCollections = db
 const collectionIds = allCollections.map((col) => col.id);
 
 // Get recipe counts
-const counts = collectionIds.length === 0
-  ? []
-  : db
-      .select({
-        collectionId: recipeCollections.collectionId,
-        count: count(),
-      })
-      .from(recipeCollections)
-      .where(inArray(recipeCollections.collectionId, collectionIds))
-      .groupBy(recipeCollections.collectionId)
-      .all();
-
-const countsMap = new Map(counts.map((c) => [c.collectionId, c.count]));
+const countsMap = loadCollectionCounts(collectionIds);
 
 // Sort collections by recipe count (descending)
 allCollections.sort((a, b) => (countsMap.get(b.id) || 0) - (countsMap.get(a.id) || 0));

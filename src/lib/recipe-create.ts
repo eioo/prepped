@@ -1,5 +1,4 @@
 import { generateObject } from "ai";
-import { and, eq } from "drizzle-orm";
 import { withChatModelFallback } from "./ai";
 import { toAiClientError } from "./ai-errors";
 import { db } from "./db";
@@ -11,8 +10,8 @@ import {
   resolveCollectionIds,
   resolveTagIds,
 } from "./import-shared";
-import { slugify } from "./slugify";
 import { scheduleRecipeFlow } from "./recipe-flow-service";
+import { recipeContentValues, uniqueRecipeSlug } from "./recipe-store";
 import { recipeCollections, recipes, recipeTags, type Ingredient, type Step } from "./schema";
 import { type ApiRecipeCreateInput, recipeSchema, type RecipeInput } from "./validation";
 
@@ -186,17 +185,7 @@ export async function normalizeRecipeCreateInput(
 }
 
 export function createRecipeForUser(data: RecipeInput, userId: string) {
-  let slug = slugify(data.title);
-
-  const existing = db
-    .select()
-    .from(recipes)
-    .where(and(eq(recipes.slug, slug), eq(recipes.createdBy, userId)))
-    .get();
-
-  if (existing) {
-    slug = `${slug}-${Date.now()}`;
-  }
+  const slug = uniqueRecipeSlug(data.title, userId);
 
   const tagIds = dedupeNumberArray(data.tagIds);
   const collectionIds = dedupeNumberArray(data.collectionIds);
@@ -205,25 +194,8 @@ export function createRecipeForUser(data: RecipeInput, userId: string) {
     const recipe = tx
       .insert(recipes)
       .values({
-        title: data.title,
+        ...recipeContentValues(data),
         slug,
-        description: data.description || null,
-        ingredients: data.ingredients,
-        cookingSupplies: data.cookingSupplies || null,
-        steps: data.steps,
-        servings: data.servings || null,
-        prepTime: data.prepTime || null,
-        cookTime: data.cookTime || null,
-        difficulty: data.difficulty || null,
-        imageUrl: data.imageUrl || null,
-        imageProvider: data.imageProvider || null,
-        imageAuthorName: data.imageAuthorName || null,
-        imageAuthorUrl: data.imageAuthorUrl || null,
-        imageSourceUrl: data.imageSourceUrl || null,
-        sourceUrl: data.sourceUrl || null,
-        videoUrl: data.videoUrl || null,
-        notes: data.notes || null,
-        isPublished: data.isPublished ?? true,
         createdBy: userId,
       })
       .returning()

@@ -1,11 +1,11 @@
 import type { APIRoute } from "astro";
-import { and, eq, ne } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { requireUser } from "../../../lib/api-auth";
+import { uniqueCollectionSlug, collectionContentValues } from "../../../lib/collection-store";
 import { db } from "../../../lib/db";
 import { apiError, json, notFound, parseBody } from "../../../lib/http";
-import { isRecipeOwner } from "../../../lib/recipe-access";
+import { isOwnedBy } from "../../../lib/recipe-access";
 import { collections } from "../../../lib/schema";
-import { slugify } from "../../../lib/slugify";
 import { collectionSchema } from "../../../lib/validation";
 
 export const PUT: APIRoute = async ({ params, request, locals }) => {
@@ -22,7 +22,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
   if (!collection) {
     return notFound();
   }
-  if (!isRecipeOwner(collection, auth.user.id)) {
+  if (!isOwnedBy(collection, auth.user.id)) {
     return apiError("Forbidden", 403);
   }
 
@@ -30,28 +30,13 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
   if (!body.ok) return body.response;
 
   const data = body.data;
-  let slug = slugify(data.name);
-  const existing = db
-    .select()
-    .from(collections)
-    .where(
-      and(
-        eq(collections.slug, slug),
-        eq(collections.createdBy, auth.user.id),
-        ne(collections.id, id),
-      ),
-    )
-    .get();
-  if (existing) slug = `${slug}-${Date.now()}`;
+  const slug = uniqueCollectionSlug(data.name, auth.user.id, id);
 
   const updated = db
     .update(collections)
     .set({
-      name: data.name,
+      ...collectionContentValues(data),
       slug,
-      description: data.description || null,
-      imageUrl: data.imageUrl || null,
-      sortOrder: data.sortOrder || 0,
       updatedAt: new Date(),
     })
     .where(eq(collections.id, id))
@@ -79,7 +64,7 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
   if (!collection) {
     return new Response(null, { status: 204 });
   }
-  if (!isRecipeOwner(collection, auth.user.id)) {
+  if (!isOwnedBy(collection, auth.user.id)) {
     return apiError("Forbidden", 403);
   }
 

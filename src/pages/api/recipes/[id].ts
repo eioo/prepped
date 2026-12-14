@@ -1,12 +1,12 @@
 import type { APIRoute } from "astro";
-import { and, eq, ne } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { requireUser } from "../../../lib/api-auth";
 import { db } from "../../../lib/db";
 import { apiError, json, notFound, parseBody } from "../../../lib/http";
 import { canModifyRecipe } from "../../../lib/recipe-access";
+import { recipeContentValues, uniqueRecipeSlug } from "../../../lib/recipe-store";
 import { recipeTags, recipeCollections, recipes } from "../../../lib/schema";
 import { scheduleRecipeFlow } from "../../../lib/recipe-flow-service";
-import { slugify } from "../../../lib/slugify";
 import { recipeSchema } from "../../../lib/validation";
 
 export const PUT: APIRoute = async ({ params, request, locals }) => {
@@ -31,17 +31,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
   if (!body.ok) return body.response;
 
   const data = body.data;
-  let slug = slugify(data.title);
-
-  // Ensure unique slug within this user's recipes (excluding current recipe)
-  const existing = db
-    .select()
-    .from(recipes)
-    .where(and(eq(recipes.slug, slug), eq(recipes.createdBy, auth.user.id), ne(recipes.id, id)))
-    .get();
-  if (existing) {
-    slug = `${slug}-${Date.now()}`;
-  }
+  const slug = uniqueRecipeSlug(data.title, auth.user.id, id);
 
   const tagIds = [...new Set(data.tagIds || [])];
   const collectionIds = [...new Set(data.collectionIds || [])];
@@ -50,25 +40,8 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
     const updatedRecipe = tx
       .update(recipes)
       .set({
-        title: data.title,
+        ...recipeContentValues(data),
         slug,
-        description: data.description || null,
-        ingredients: data.ingredients,
-        cookingSupplies: data.cookingSupplies || null,
-        steps: data.steps,
-        servings: data.servings || null,
-        prepTime: data.prepTime || null,
-        cookTime: data.cookTime || null,
-        difficulty: data.difficulty || null,
-        imageUrl: data.imageUrl || null,
-        imageProvider: data.imageProvider || null,
-        imageAuthorName: data.imageAuthorName || null,
-        imageAuthorUrl: data.imageAuthorUrl || null,
-        imageSourceUrl: data.imageSourceUrl || null,
-        sourceUrl: data.sourceUrl || null,
-        videoUrl: data.videoUrl || null,
-        notes: data.notes || null,
-        isPublished: data.isPublished ?? true,
         updatedAt: new Date(),
       })
       .where(eq(recipes.id, id))

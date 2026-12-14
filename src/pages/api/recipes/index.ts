@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { requireUser } from "../../../lib/api-auth";
 import { json, parseBody } from "../../../lib/http";
-import { createRecipeForUser } from "../../../lib/recipe-create";
+import { createRecipeForUser, normalizeRecipeCreateInput } from "../../../lib/recipe-create";
 import { recipeSchema } from "../../../lib/validation";
 
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -11,7 +11,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const body = await parseBody(request, recipeSchema);
   if (!body.ok) return body.response;
 
-  const recipe = createRecipeForUser(body.data, auth.user.id);
+  const data = await normalizeRecipeCreateInput(body.data, auth.user.id);
+  const recipe = createRecipeForUser(data, auth.user.id);
 
   return json(recipe, { status: 201 });
 };

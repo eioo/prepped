@@ -6,7 +6,7 @@ import { json, notFound, parseBody } from "../../../lib/http";
 import { canReadRecipe } from "../../../lib/recipe-access";
 import { recipes, recipeTags, recipeCollections, collections } from "../../../lib/schema";
 import { scheduleRecipeFlow } from "../../../lib/recipe-flow-service";
-import { slugify } from "../../../lib/slugify";
+import { uniqueRecipeSlug } from "../../../lib/recipe-store";
 import { copyRecipeSchema } from "../../../lib/validation";
 
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -26,15 +26,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   // Generate slug scoped to user
-  let slug = slugify(source.title);
-  const existing = db
-    .select()
-    .from(recipes)
-    .where(and(eq(recipes.slug, slug), eq(recipes.createdBy, user.id)))
-    .get();
-  if (existing) {
-    slug = `${slug}-${Date.now()}`;
-  }
+  const slug = uniqueRecipeSlug(source.title, user.id);
 
   // Copy tags (tags are global)
   const sourceTagIds = db

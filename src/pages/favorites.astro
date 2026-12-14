@@ -5,6 +5,7 @@ import { db } from "../lib/db";
 import { favorites, recipes, users } from "../lib/schema";
 import { eq, desc } from "drizzle-orm";
 import PageHeader from "../components/PageHeader.astro";
+import { recipeCardColumns, recipeHref } from "../lib/recipe-listing";
 import { t } from "../lib/i18n";
 
 if (!Astro.locals.user) {
@@ -13,15 +14,7 @@ if (!Astro.locals.user) {
 
 const favoriteRecipes = db
   .select({
-    id: recipes.id,
-    title: recipes.title,
-    slug: recipes.slug,
-    description: recipes.description,
-    imageUrl: recipes.imageUrl,
-    prepTime: recipes.prepTime,
-    cookTime: recipes.cookTime,
-    difficulty: recipes.difficulty,
-    createdBy: recipes.createdBy,
+    ...recipeCardColumns,
     authorName: users.name,
   })
   .from(favorites)
@@ -55,7 +48,7 @@ const favoriteRecipes = db
           return (
             <RecipeCard
               recipe={{ ...recipe, authorName: isOwn ? null : recipe.authorName }}
-              href={isOwn ? `/recipes/${recipe.slug}` : `/users/${recipe.createdBy}/recipes/${recipe.slug}`}
+              href={recipeHref(recipe, Astro.locals.user!.id)}
               showFavorite
               isFavorited
             />

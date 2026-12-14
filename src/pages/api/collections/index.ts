@@ -1,59 +1,44 @@
 import type { APIRoute } from "astro";
+import { eq } from "drizzle-orm";
+import { requireUser } from "../../../lib/api-auth";
+import { uniqueCollectionSlug, collectionContentValues } from "../../../lib/collection-store";
 import { db } from "../../../lib/db";
+import { json, parseBody } from "../../../lib/http";
 import { collections } from "../../../lib/schema";
 import { collectionSchema } from "../../../lib/validation";
-import { slugify } from "../../../lib/slugify";
-import { eq, and } from "drizzle-orm";
 
-export const GET: APIRoute = async ({ locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+export const GET: APIRoute = async ({ request, locals }) => {
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
+
   const all = db
     .select({ id: collections.id, name: collections.name })
     .from(collections)
-    .where(eq(collections.createdBy, locals.user.id))
+    .where(eq(collections.createdBy, auth.user.id))
     .all();
-  return new Response(JSON.stringify(all), {
-    headers: { "Content-Type": "application/json" },
-  });
+
+  return json(all);
 };
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
-  const body = await request.json();
-  const result = collectionSchema.safeParse(body);
-  if (!result.success) {
-    return new Response(JSON.stringify({ error: result.error.flatten() }), { status: 400 });
-  }
+  const body = await parseBody(request, collectionSchema);
+  if (!body.ok) return body.response;
 
-  const data = result.data;
-  let slug = slugify(data.name);
-  const existing = db
-    .select()
-    .from(collections)
-    .where(and(eq(collections.slug, slug), eq(collections.createdBy, locals.user.id)))
-    .get();
-  if (existing) slug = `${slug}-${Date.now()}`;
+  const data = body.data;
+  const slug = uniqueCollectionSlug(data.name, auth.user.id);
 
   const collection = db
     .insert(collections)
     .values({
-      name: data.name,
+      ...collectionContentValues(data),
       slug,
-      description: data.description || null,
-      imageUrl: data.imageUrl || null,
-      sortOrder: data.sortOrder || 0,
-      createdBy: locals.user.id,
+      createdBy: auth.user.id,
     })
     .returning()
     .get();
 
-  return new Response(JSON.stringify(collection), {
-    status: 201,
-    headers: { "Content-Type": "application/json" },
-  });
+  return json(collection, { status: 201 });
 };

@@ -1,20 +1,18 @@
 import type { APIRoute } from "astro";
+import { requireUser } from "../../../lib/api-auth";
 import { db } from "../../../lib/db";
+import { json, parseBody } from "../../../lib/http";
 import { cookLogs } from "../../../lib/schema";
 import { cookLogSchema } from "../../../lib/validation";
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
-  const body = await request.json();
-  const result = cookLogSchema.safeParse(body);
-  if (!result.success) {
-    return new Response(JSON.stringify({ error: result.error.flatten() }), { status: 400 });
-  }
+  const body = await parseBody(request, cookLogSchema);
+  if (!body.ok) return body.response;
 
-  const data = result.data;
+  const data = body.data;
 
   const log = db
     .insert(cookLogs)
@@ -24,13 +22,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
       notes: data.notes || null,
       rating: data.rating || null,
       cookedAt: data.cookedAt ? new Date(data.cookedAt) : new Date(),
-      createdBy: locals.user.id,
+      createdBy: auth.user.id,
     })
     .returning()
     .get();
 
-  return new Response(JSON.stringify(log), {
-    status: 201,
-    headers: { "Content-Type": "application/json" },
-  });
+  return json(log, { status: 201 });
 };

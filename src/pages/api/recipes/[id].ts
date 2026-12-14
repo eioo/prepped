@@ -1,53 +1,37 @@
 import type { APIRoute } from "astro";
+import { eq } from "drizzle-orm";
+import { requireUser } from "../../../lib/api-auth";
 import { db } from "../../../lib/db";
-import { recipes, recipeTags, recipeCollections } from "../../../lib/schema";
+import { apiError, json, notFound, parseBody } from "../../../lib/http";
+import { canModifyRecipe } from "../../../lib/recipe-access";
+import { recipeContentValues, uniqueRecipeSlug } from "../../../lib/recipe-store";
+import { recipeTags, recipeCollections, recipes } from "../../../lib/schema";
+import { flowViewerFor, scheduleRecipeFlow } from "../../../lib/recipe-flow-service";
 import { recipeSchema } from "../../../lib/validation";
-import { slugify } from "../../../lib/slugify";
-import { eq, and, ne } from "drizzle-orm";
-import { scheduleRecipeFlow } from "../../../lib/recipe-flow-service";
 
 export const PUT: APIRoute = async ({ params, request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const id = Number(params.id);
   if (isNaN(id)) {
-    return new Response(JSON.stringify({ error: "Invalid ID" }), { status: 400 });
+    return apiError("Invalid ID", 400);
   }
 
   // Verify ownership
   const recipe = db.select().from(recipes).where(eq(recipes.id, id)).get();
   if (!recipe) {
-    return new Response(JSON.stringify({ error: "Recipe not found" }), { status: 404 });
+    return notFound("Recipe not found");
   }
-  if (recipe.createdBy !== locals.user.id) {
-    return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
-  }
-
-  const body = await request.json();
-  const result = recipeSchema.safeParse(body);
-  if (!result.success) {
-    return new Response(
-      JSON.stringify({ error: result.error.flatten(), issues: result.error.issues }),
-      {
-        status: 400,
-      },
-    );
+  if (!canModifyRecipe(recipe, auth.user.id)) {
+    return apiError("Forbidden", 403);
   }
 
-  const data = result.data;
-  let slug = slugify(data.title);
+  const body = await parseBody(request, recipeSchema);
+  if (!body.ok) return body.response;
 
-  // Ensure unique slug within this user's recipes (excluding current recipe)
-  const existing = db
-    .select()
-    .from(recipes)
-    .where(and(eq(recipes.slug, slug), eq(recipes.createdBy, locals.user.id), ne(recipes.id, id)))
-    .get();
-  if (existing) {
-    slug = `${slug}-${Date.now()}`;
-  }
+  const data = body.data;
+  const slug = uniqueRecipeSlug(data.title, auth.user.id, id);
 
   const tagIds = [...new Set(data.tagIds || [])];
   const collectionIds = [...new Set(data.collectionIds || [])];
@@ -56,25 +40,8 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
     const updatedRecipe = tx
       .update(recipes)
       .set({
-        title: data.title,
+        ...recipeContentValues(data),
         slug,
-        description: data.description || null,
-        ingredients: data.ingredients,
-        cookingSupplies: data.cookingSupplies || null,
-        steps: data.steps,
-        servings: data.servings || null,
-        prepTime: data.prepTime || null,
-        cookTime: data.cookTime || null,
-        difficulty: data.difficulty || null,
-        imageUrl: data.imageUrl || null,
-        imageProvider: data.imageProvider || null,
-        imageAuthorName: data.imageAuthorName || null,
-        imageAuthorUrl: data.imageAuthorUrl || null,
-        imageSourceUrl: data.imageSourceUrl || null,
-        sourceUrl: data.sourceUrl || null,
-        videoUrl: data.videoUrl || null,
-        notes: data.notes || null,
-        isPublished: data.isPublished ?? true,
         updatedAt: new Date(),
       })
       .where(eq(recipes.id, id))
@@ -98,20 +65,17 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
     return updatedRecipe;
   });
 
-  scheduleRecipeFlow(updated.id);
-  return new Response(JSON.stringify(updated), {
-    headers: { "Content-Type": "application/json" },
-  });
+  scheduleRecipeFlow(updated.id, flowViewerFor(auth.user.id));
+  return json(updated);
 };
 
-export const POST: APIRoute = async ({ params, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+export const POST: APIRoute = async ({ params, request, locals }) => {
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const id = Number(params.id);
   if (isNaN(id)) {
-    return new Response(JSON.stringify({ error: "Invalid ID" }), { status: 400 });
+    return apiError("Invalid ID", 400);
   }
 
   // Verify ownership
@@ -119,8 +83,8 @@ export const POST: APIRoute = async ({ params, locals }) => {
   if (!recipe) {
     return new Response(null, { status: 204 });
   }
-  if (recipe.createdBy !== locals.user.id) {
-    return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
+  if (!canModifyRecipe(recipe, auth.user.id)) {
+    return apiError("Forbidden", 403);
   }
 
   db.delete(recipes).where(eq(recipes.id, id)).run();

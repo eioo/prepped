@@ -1,8 +1,11 @@
 import type { APIRoute } from "astro";
-import { db } from "../../../lib/db";
-import { recipeCollections, collections, recipes } from "../../../lib/schema";
-import { eq, and } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { requireUser } from "../../../lib/api-auth";
+import { db } from "../../../lib/db";
+import { json, notFound, parseBody } from "../../../lib/http";
+import { canReadRecipe } from "../../../lib/recipe-access";
+import { recipeCollections, collections, recipes } from "../../../lib/schema";
 
 const saveSchema = z.object({
   recipeId: z.number().int().positive(),
@@ -10,32 +13,25 @@ const saveSchema = z.object({
 });
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
-  const body = await request.json();
-  const result = saveSchema.safeParse(body);
-  if (!result.success) {
-    return new Response(JSON.stringify({ error: result.error.flatten() }), { status: 400 });
-  }
+  const body = await parseBody(request, saveSchema);
+  if (!body.ok) return body.response;
 
-  const { recipeId, collectionIds } = result.data;
+  const { recipeId, collectionIds } = body.data;
 
   // Verify recipe exists
   const recipe = db.select().from(recipes).where(eq(recipes.id, recipeId)).get();
-  if (!recipe) {
-    return new Response(JSON.stringify({ error: "Recipe not found" }), { status: 404 });
-  }
-  if (recipe.createdBy !== locals.user.id && !recipe.isPublished) {
-    return new Response(JSON.stringify({ error: "Recipe not found" }), { status: 404 });
+  if (!recipe || !canReadRecipe(recipe, auth.user.id)) {
+    return notFound("Recipe not found");
   }
 
   // Get all user's collections
   const userCollections = db
     .select({ id: collections.id })
     .from(collections)
-    .where(eq(collections.createdBy, locals.user.id))
+    .where(eq(collections.createdBy, auth.user.id))
     .all();
   const userCollectionIds = new Set(userCollections.map((c) => c.id));
 
@@ -44,7 +40,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     .select({ collectionId: recipeCollections.collectionId })
     .from(recipeCollections)
     .innerJoin(collections, eq(recipeCollections.collectionId, collections.id))
-    .where(and(eq(recipeCollections.recipeId, recipeId), eq(collections.createdBy, locals.user.id)))
+    .where(and(eq(recipeCollections.recipeId, recipeId), eq(collections.createdBy, auth.user.id)))
     .all()
     .map((r) => r.collectionId);
   const currentSet = new Set(currentSaved);
@@ -77,8 +73,5 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return { added: addedCount, removed: removedCount };
   });
 
-  return new Response(JSON.stringify({ added, removed }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+  return json({ added, removed }, { status: 200 });
 };

@@ -3,6 +3,7 @@ import { isAbsolute, join, relative, resolve, sep } from "path";
 import { mkdirSync, existsSync } from "fs";
 import { randomUUID } from "crypto";
 import { fetchPublicHttpUrl } from "./url-safety";
+import { withTimeout } from "./http";
 
 const UPLOADS_DIR = join(process.cwd(), "data", "uploads");
 export const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024;
@@ -11,12 +12,7 @@ const IMAGE_DOWNLOAD_TIMEOUT_MS = 20_000;
 const MAX_INPUT_PIXELS = 40_000_000;
 
 function fetchWithTimeout(input: string, init: RequestInit, timeoutMs = IMAGE_DOWNLOAD_TIMEOUT_MS) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-
-  return fetchPublicHttpUrl(input, { ...init, signal: controller.signal }).finally(() => {
-    clearTimeout(timeout);
-  });
+  return withTimeout((signal) => fetchPublicHttpUrl(input, { ...init, signal }), timeoutMs);
 }
 
 function ensureValidImageType(type: string) {

@@ -2,10 +2,11 @@
 import Layout from "../../../layouts/Layout.astro";
 import RecipeCard from "../../../components/RecipeCard.astro";
 import { db } from "../../../lib/db";
-import { users, recipes, collections, recipeCollections } from "../../../lib/schema";
-import { eq, and, desc, count, inArray } from "drizzle-orm";
+import { users, recipes, collections } from "../../../lib/schema";
+import { eq, and, desc } from "drizzle-orm";
 import Avatar from "../../../components/Avatar.astro";
 import { ArrowLeft } from "lucide-react";
+import { loadCollectionCounts, recipeCollectionHref, recipeHref } from "../../../lib/recipe-listing";
 import { t } from "../../../lib/i18n";
 
 const { id } = Astro.params;
@@ -33,19 +34,7 @@ const userCollections = db
   .all();
 
 // Get recipe counts per collection
-const userCollectionIds = userCollections.map((col) => col.id);
-const collectionCounts = userCollectionIds.length === 0
-  ? []
-  : db
-      .select({
-        collectionId: recipeCollections.collectionId,
-        count: count(),
-      })
-      .from(recipeCollections)
-      .where(inArray(recipeCollections.collectionId, userCollectionIds))
-      .groupBy(recipeCollections.collectionId)
-      .all();
-const countsMap = new Map(collectionCounts.map((c) => [c.collectionId, c.count]));
+const countsMap = loadCollectionCounts(userCollections.map((col) => col.id));
 
 const recipeCountLabel = (n: number) => `${n} ${n === 1 ? t("count.recipe") : t("count.recipes")}`;
 ---
@@ -69,7 +58,7 @@ const recipeCountLabel = (n: number) => `${n} ${n === 1 ? t("count.recipe") : t(
         <h2 class="text-2xl font-medium tracking-tight mb-6">{t("user.recipes")}</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
           {userRecipes.map((recipe) => (
-            <RecipeCard recipe={recipe} href={isOwnProfile ? `/recipes/${recipe.slug}` : `/users/${profileUser.id}/recipes/${recipe.slug}`} />
+            <RecipeCard recipe={recipe} href={recipeHref(recipe, Astro.locals.user?.id)} />
           ))}
         </div>
       </section>
@@ -90,7 +79,7 @@ const recipeCountLabel = (n: number) => `${n} ${n === 1 ? t("count.recipe") : t(
         <ul class="max-w-2xl divide-y divide-border border-t border-border">
           {userCollections.map((col) => (
             <li>
-              <a href={isOwnProfile ? `/collections/${col.slug}` : `/users/${profileUser.id}/collections/${col.slug}`} class="group flex items-baseline justify-between gap-4 py-4">
+              <a href={recipeCollectionHref(col, Astro.locals.user?.id)} class="group flex items-baseline justify-between gap-4 py-4">
                 <span class="min-w-0">
                   <span class="block font-medium group-hover:underline underline-offset-4">{col.name}</span>
                   {col.description && <span class="block text-sm text-muted-foreground mt-1 line-clamp-1">{col.description}</span>}

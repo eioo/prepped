@@ -38,6 +38,19 @@ export const recipeFlowSchema = z.object({
 
 export type RecipeFlow = z.infer<typeof recipeFlowSchema>;
 
+export type FlowCacheOutcome = "missing" | "ready" | "cooling-down" | "retry";
+
+/** The cache holds either a verified flow or a retry window after a failure. */
+export function flowCacheOutcome(
+  cached: { flow: RecipeFlow | null; retryAfter: Date | null } | null,
+  now = Date.now(),
+): FlowCacheOutcome {
+  if (!cached) return "missing";
+  if (cached.flow) return "ready";
+  if (!cached.retryAfter) return "missing";
+  return cached.retryAfter.getTime() > now ? "cooling-down" : "retry";
+}
+
 export function validateRecipeFlow(recipe: FlowRecipe, value: unknown) {
   const parsed = recipeFlowSchema.safeParse(value);
   if (!parsed.success)

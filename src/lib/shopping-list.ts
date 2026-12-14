@@ -1,3 +1,6 @@
+import { t } from "./i18n";
+import { scaleAmount } from "./scale-amount";
+
 interface RecipeShoppingListItem {
   type: "recipe";
   recipeId: number;
@@ -17,6 +20,26 @@ export type ShoppingListItem = RecipeShoppingListItem | ManualShoppingListItem;
 export interface OrganizedCategory {
   name: string;
   items: { amount: string; unit: string; name: string }[];
+}
+
+export interface ShoppingListIngredient {
+  amount: string;
+  unit: string;
+  name: string;
+  group?: string;
+}
+
+/** Recipe fields the merged list needs. Callers may pass richer recipe objects. */
+export interface ShoppingListRecipe {
+  id: number;
+  servings: number | null;
+  ingredients: ShoppingListIngredient[];
+}
+
+export interface MergedIngredient {
+  amount: string;
+  unit: string;
+  name: string;
 }
 
 export interface OrganizedForMetadata {
@@ -40,6 +63,10 @@ export function createEmptyShoppingListState(): ShoppingListState {
   };
 }
 
+export function normalizeServings(servings: number): number {
+  return Math.max(1, Math.round(servings));
+}
+
 function normalizeRecipeItem(raw: Record<string, unknown>): RecipeShoppingListItem | null {
   const recipeId = typeof raw.recipeId === "number" ? raw.recipeId : NaN;
   const servings = typeof raw.servings === "number" ? raw.servings : NaN;
@@ -51,7 +78,7 @@ function normalizeRecipeItem(raw: Record<string, unknown>): RecipeShoppingListIt
   return {
     type: "recipe",
     recipeId,
-    servings: Math.max(1, Math.round(servings)),
+    servings: normalizeServings(servings),
   };
 }
 
@@ -243,4 +270,156 @@ export function listSignature(items: ShoppingListItem[]): string {
         : `manual:${item.id}:${item.name}:${item.amount}:${item.unit}`,
     )
     .join("|");
+}
+
+/**
+ * Merges every selected recipe's scaled ingredients plus the manual items into
+ * one list, summing amounts that share a name/unit and keeping non-numeric
+ * amounts (e.g. "a pinch") as text after the numeric total.
+ */
+export function mergeIngredients(
+  recipes: ShoppingListRecipe[],
+  servingsByRecipeId: Map<number, number>,
+  manualItems: ManualShoppingListItem[],
+): MergedIngredient[] {
+  const merged = new Map<
+    string,
+    { amount: number; hasNumeric: boolean; nonNumeric: string[]; unit: string; name: string }
+  >();
+
+  function mergeIngredient(ingredient: ShoppingListIngredient) {
+    const key = `${ingredient.name.toLowerCase()}|${ingredient.unit.toLowerCase()}`;
+    const num = parseFloat(ingredient.amount);
+
+    if (!merged.has(key)) {
+      merged.set(key, {
+        amount: 0,
+        hasNumeric: false,
+        nonNumeric: [],
+        unit: ingredient.unit,
+        name: ingredient.name,
+      });
+    }
+
+    const entry = merged.get(key)!;
+    if (!isNaN(num)) {
+      entry.amount += num;
+      entry.hasNumeric = true;
+    } else if (ingredient.amount) {
+      entry.nonNumeric.push(ingredient.amount);
+    }
+  }
+
+  for (const recipe of recipes) {
+    const servings = servingsByRecipeId.get(recipe.id);
+    if (!servings) continue;
+
+    const defaultServings = recipe.servings || 4;
+    const factor = servings / defaultServings;
+
+    for (const ing of recipe.ingredients) {
+      const scaledAmount = scaleAmount(ing.amount, factor);
+      mergeIngredient({ ...ing, amount: scaledAmount });
+    }
+  }
+
+  for (const item of manualItems) {
+    mergeIngredient({
+      amount: item.amount,
+      unit: item.unit,
+      name: item.name,
+    });
+  }
+
+  const result: MergedIngredient[] = [];
+  for (const entry of merged.values()) {
+    let amount: string;
+    if (entry.hasNumeric) {
+      const rounded = Math.round(entry.amount * 100) / 100;
+      amount = rounded === Math.floor(rounded) ? String(rounded) : rounded.toString();
+      if (entry.nonNumeric.length > 0) {
+        amount += " + " + entry.nonNumeric.join(", ");
+      }
+    } else {
+      amount = entry.nonNumeric.join(", ");
+    }
+    result.push({ amount, unit: entry.unit, name: entry.name });
+  }
+
+  return result;
+}
+
+/** Renders the current list as a Markdown checklist for clipboard/export. */
+export function formatListAsCheckboxes(
+  categories: OrganizedCategory[] | null,
+  merged: MergedIngredient[],
+  checkedItems: Set<string>,
+  pendingManualItems: ManualShoppingListItem[] = [],
+): string {
+  const lines: string[] = [];
+
+  if (categories) {
+    for (const cat of categories) {
+      lines.push(`## ${cat.name}`);
+      cat.items.forEach((item, i) => {
+        const key = `${cat.name}-${i}`;
+        const checked = checkedItems.has(key);
+        const parts = [item.amount, item.unit, item.name].filter(Boolean);
+        lines.push(`- [${checked ? "x" : " "}] ${parts.join(" ")}`);
+      });
+      lines.push("");
+    }
+
+    if (pendingManualItems.length > 0) {
+      lines.push(`## ${t("shopping.manualLabel")}`);
+      pendingManualItems.forEach((item) => {
+        const key = `manual-organized-${item.id}`;
+        const checked = checkedItems.has(key);
+        const parts = [item.amount, item.unit, item.name].filter(Boolean);
+        lines.push(`- [${checked ? "x" : " "}] ${parts.join(" ")}`);
+      });
+      lines.push("");
+    }
+  } else {
+    merged.forEach((item, i) => {
+      const key = `merged-${i}`;
+      const checked = checkedItems.has(key);
+      const parts = [item.amount, item.unit, item.name].filter(Boolean);
+      lines.push(`- [${checked ? "x" : " "}] ${parts.join(" ")}`);
+    });
+  }
+
+  return lines.join("\n").trim();
+}
+
+function normalizeIngredientLabel(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+/**
+ * True when the organized categories already contain the given manual item,
+ * either by name or by the full amount/unit/name label.
+ */
+export function organizedIncludesManualItem(
+  categories: OrganizedCategory[],
+  item: ManualShoppingListItem,
+): boolean {
+  const manualName = normalizeIngredientLabel(item.name);
+  const manualLabel = normalizeIngredientLabel(
+    [item.amount, item.unit, item.name].filter(Boolean).join(" "),
+  );
+
+  return categories.some((category) =>
+    category.items.some((organizedItem) => {
+      const organizedName = normalizeIngredientLabel(organizedItem.name);
+      if (organizedName === manualName) {
+        return true;
+      }
+
+      const organizedLabel = normalizeIngredientLabel(
+        [organizedItem.amount, organizedItem.unit, organizedItem.name].filter(Boolean).join(" "),
+      );
+      return organizedLabel === manualLabel;
+    }),
+  );
 }

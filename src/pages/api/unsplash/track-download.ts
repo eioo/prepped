@@ -1,33 +1,31 @@
 import type { APIRoute } from "astro";
+import { requireUser } from "../../../lib/api-auth";
+import { apiError, json, parseJsonBody } from "../../../lib/http";
 import { UnsafeUrlError, assertPublicHttpUrl } from "../../../lib/url-safety";
 import { fetchUnsplash, getUnsplashAccessKey, isUnsplashApiUrl } from "../../../lib/unsplash";
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const accessKey = getUnsplashAccessKey();
   if (!accessKey) {
-    return new Response(JSON.stringify({ error: "Unsplash is not configured yet." }), {
-      status: 503,
-    });
+    return apiError("Unsplash is not configured yet.", 503);
   }
 
-  const body = (await request.json().catch(() => null)) as { downloadLocation?: unknown } | null;
-  const downloadLocation = typeof body?.downloadLocation === "string" ? body.downloadLocation : "";
+  const body = await parseJsonBody<{ downloadLocation?: unknown }>(request);
+  if (!body.ok) return body.response;
+
+  const downloadLocation =
+    typeof body.data.downloadLocation === "string" ? body.data.downloadLocation : "";
   if (!downloadLocation) {
-    return new Response(JSON.stringify({ error: "Download location is required." }), {
-      status: 400,
-    });
+    return apiError("Download location is required.", 400);
   }
 
   try {
     const safeUrl = (await assertPublicHttpUrl(downloadLocation)).toString();
     if (!isUnsplashApiUrl(safeUrl)) {
-      return new Response(JSON.stringify({ error: "Invalid Unsplash download location." }), {
-        status: 400,
-      });
+      return apiError("Invalid Unsplash download location.", 400);
     }
 
     const response = await fetchUnsplash(safeUrl, {
@@ -46,15 +44,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
           ? "Unsplash rejected the access key. Check UNSPLASH_ACCESS_KEY and restart the server."
           : upstreamMessage || "Unsplash download tracking failed.";
 
-      return new Response(JSON.stringify({ error: message }), { status: 502 });
+      return apiError(message, 502);
     }
 
-    return new Response(JSON.stringify({ ok: true }), {
-      headers: { "Content-Type": "application/json" },
-    });
+    return json({ ok: true });
   } catch (error) {
     if (error instanceof UnsafeUrlError) {
-      return new Response(JSON.stringify({ error: error.message }), { status: 400 });
+      return apiError(error.message, 400);
     }
 
     const message =
@@ -62,6 +58,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
         ? "Unsplash download tracking timed out."
         : "Unsplash download tracking failed.";
 
-    return new Response(JSON.stringify({ error: message }), { status: 502 });
+    return apiError(message, 502);
   }
 };

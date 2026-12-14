@@ -33,6 +33,54 @@
       "rules": {
         "no-console": "off"
       }
+    },
+    {
+      "files": ["src/islands/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "ai",
+                "message": "Use server API routes for AI calls; keep islands on plain fetch."
+              },
+              {
+                "name": "better-auth/react",
+                "message": "Call auth endpoints from islands instead of importing better-auth/react."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@ai-sdk/*"],
+                "message": "Use server API routes for AI calls; keep islands on plain fetch."
+              },
+              {
+                "group": [
+                  "node:*",
+                  "assert",
+                  "buffer",
+                  "child_process",
+                  "crypto",
+                  "events",
+                  "fs",
+                  "http",
+                  "https",
+                  "net",
+                  "os",
+                  "path",
+                  "stream",
+                  "url",
+                  "util",
+                  "worker_threads",
+                  "zlib"
+                ],
+                "message": "Node runtime modules must stay in server-only code."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

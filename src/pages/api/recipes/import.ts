@@ -1,18 +1,11 @@
 import type { APIRoute } from "astro";
-import { generateObject } from "ai";
-import { withChatModelFallback } from "../../../lib/ai";
-import { scrapeUrl, ScrapeError, type ScrapeMode } from "../../../lib/scraper";
-import { downloadAndSaveImage } from "../../../lib/images";
 import { toAiClientError } from "../../../lib/ai-errors";
+import { requireUser } from "../../../lib/api-auth";
+import { apiError, json, parseJsonBody } from "../../../lib/http";
+import { downloadAndSaveImage } from "../../../lib/images";
+import { generateImportedRecipe } from "../../../lib/recipe-import";
+import { scrapeUrl, ScrapeError, type ScrapeMode } from "../../../lib/scraper";
 import { assertPublicHttpUrl, UnsafeUrlError } from "../../../lib/url-safety";
-import { normalizeRecipeOutput, recipeOutputSchema } from "../../../lib/recipe-output";
-import {
-  resolveTagIds,
-  resolveCollectionIds,
-  getImportContext,
-  buildImportRules,
-  normalizeImportedIngredients,
-} from "../../../lib/import-shared";
 
 type ImportMode = ScrapeMode | "auto";
 
@@ -57,21 +50,22 @@ async function scrapeWithMode(url: string, mode: ImportMode) {
 }
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
-  const body = await request.json().catch(() => ({}));
-  const url = typeof body?.url === "string" ? body.url : "";
-  const rawMode = body?.mode;
-  const mode: ImportMode = rawMode === undefined ? "auto" : rawMode;
+  const body = await parseJsonBody<{ url?: unknown; mode?: unknown }>(request);
+  if (!body.ok) return body.response;
+
+  const url = typeof body.data.url === "string" ? body.data.url : "";
+  const rawMode = body.data.mode;
+  const mode: ImportMode = rawMode === undefined ? "auto" : (rawMode as ImportMode);
 
   if (!url || typeof url !== "string") {
-    return new Response(JSON.stringify({ error: "URL required" }), { status: 400 });
+    return apiError("URL required", 400);
   }
 
   if (!["direct", "browser", "browser-advanced", "auto"].includes(mode)) {
-    return new Response(JSON.stringify({ error: "Invalid mode" }), { status: 400 });
+    return apiError("Invalid mode", 400);
   }
 
   let normalizedUrl: string;
@@ -79,42 +73,24 @@ export const POST: APIRoute = async ({ request, locals }) => {
     normalizedUrl = (await assertPublicHttpUrl(url)).toString();
   } catch (err) {
     if (err instanceof UnsafeUrlError) {
-      return new Response(JSON.stringify({ error: err.message, code: err.code }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+      return apiError(err.message, 400, { code: err.code });
     }
-    return new Response(JSON.stringify({ error: "Invalid URL" }), { status: 400 });
+    return apiError("Invalid URL", 400);
   }
-
-  const ctx = getImportContext(locals.user.id);
-  const rules = buildImportRules(ctx);
 
   try {
     const { title, content, imageUrl, videoUrl } = await scrapeWithMode(normalizedUrl, mode);
 
-    const { object } = await withChatModelFallback((model) =>
-      generateObject({
-        model,
-        schema: recipeOutputSchema,
-        prompt: `Extract a structured recipe from the following web page content.
+    const recipe = await generateImportedRecipe(auth.user.id, ({ rules, userInstruction }) => ({
+      prompt: `Extract a structured recipe from the following web page content.
 
 ${rules}
 
 Page title: ${title}
 
 Content:
-${content.slice(0, 10000)}${ctx.userInstruction}`,
-      }),
-    );
-    const recipe = normalizeRecipeOutput(object);
-
-    const tagIds = recipe.tags?.length ? resolveTagIds(recipe.tags) : [];
-    const collectionIds = recipe.collections?.length
-      ? resolveCollectionIds(recipe.collections, locals.user.id)
-      : [];
-
-    const normalizedIngredients = normalizeImportedIngredients(recipe.ingredients);
+${content.slice(0, 10000)}${userInstruction}`,
+    }));
 
     let localImageUrl: string | undefined;
     if (imageUrl) {
@@ -130,24 +106,15 @@ ${content.slice(0, 10000)}${ctx.userInstruction}`,
       }
     }
 
-    return new Response(
-      JSON.stringify({
-        ...recipe,
-        ingredients: normalizedIngredients,
-        tagIds,
-        collectionIds,
-        sourceUrl: normalizedUrl,
-        imageUrl: localImageUrl,
-        videoUrl: videoUrl || undefined,
-      }),
-      { headers: { "Content-Type": "application/json" } },
-    );
+    return json({
+      ...recipe,
+      sourceUrl: normalizedUrl,
+      imageUrl: localImageUrl,
+      videoUrl: videoUrl || undefined,
+    });
   } catch (err) {
     if (err instanceof UnsafeUrlError) {
-      return new Response(JSON.stringify({ error: err.message, code: err.code }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+      return apiError(err.message, 400, { code: err.code });
     }
 
     if (err instanceof ScrapeError) {
@@ -159,14 +126,10 @@ ${content.slice(0, 10000)}${ctx.userInstruction}`,
           : err.code === "SCRAPE_CONFIG_MISSING"
             ? "Browser rendering fallback is not configured on the server."
             : `Could not read the page: ${err.message}`;
-      return new Response(
-        JSON.stringify({
-          error: message,
-          code: err.code,
-          ...(err.code === "SCRAPE_BLOCKED" && nextMode ? { nextMode } : {}),
-        }),
-        { status: 422, headers: { "Content-Type": "application/json" } },
-      );
+      return apiError(message, 422, {
+        code: err.code,
+        ...(err.code === "SCRAPE_BLOCKED" && nextMode ? { nextMode } : {}),
+      });
     }
 
     const normalized = toAiClientError(err);
@@ -175,9 +138,6 @@ ${content.slice(0, 10000)}${ctx.userInstruction}`,
       details: normalized.details,
     });
 
-    return new Response(JSON.stringify({ error: normalized.message, code: normalized.code }), {
-      status: normalized.status,
-      headers: { "Content-Type": "application/json" },
-    });
+    return apiError(normalized.message, normalized.status, { code: normalized.code });
   }
 };

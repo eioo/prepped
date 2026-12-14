@@ -1,23 +1,20 @@
 ---
 import RecipeFlow from "../islands/RecipeFlow";
 import type { FlowRecipe } from "../lib/recipe-flow";
-import { recipeFlowFingerprint } from "../lib/recipe-flow-fingerprint";
-import { scheduleRecipeFlow } from "../lib/recipe-flow-service";
+import { flowFingerprint } from "../lib/recipe-flow-service";
 
 interface Props {
   recipeId: number;
   recipe: FlowRecipe;
-  secretMode: boolean;
 }
 
-const { recipeId, recipe, secretMode } = Astro.props;
-scheduleRecipeFlow(recipeId, secretMode);
+const { recipeId, recipe } = Astro.props;
 ---
 <RecipeFlow
   client:load
   recipeId={recipeId}
   recipe={recipe}
-  fingerprint={recipeFlowFingerprint(recipe)}
+  fingerprint={flowFingerprint(recipe)}
   preferenceKey={Astro.locals.user?.id ?? "guest"}
   canGenerate={!!Astro.locals.user}
 />

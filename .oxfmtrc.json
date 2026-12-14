@@ -6,12 +6,5 @@
   "singleQuote": false,
   "trailingComma": "all",
   "sortPackageJson": false,
-  "ignorePatterns": [
-    "dist/**",
-    ".astro/**",
-    "drizzle/**",
-    "data/**",
-    "public/**",
-    "src/**/*.astro"
-  ]
+  "ignorePatterns": ["dist/**", ".astro/**", "drizzle/**", "data/**", "public/**", "src/**/*.astro"]
 }

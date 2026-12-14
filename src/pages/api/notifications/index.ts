@@ -1,22 +1,17 @@
 import type { APIRoute } from "astro";
 import { and, count, desc, eq, isNull } from "drizzle-orm";
+import { requireUser } from "../../../lib/api-auth";
 import { db } from "../../../lib/db";
+import { json } from "../../../lib/http";
 import { notifications, recipeComments, recipes, users } from "../../../lib/schema";
 
-function json(data: unknown, init?: ResponseInit) {
-  return new Response(JSON.stringify(data), {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      "Cache-Control": "no-store",
-      ...init?.headers,
-    },
-  });
-}
+const NO_STORE = { "Cache-Control": "no-store" };
 
-export const GET: APIRoute = async ({ locals }) => {
-  if (!locals.user) {
-    return json({ error: "Unauthorized" }, { status: 401 });
+export const GET: APIRoute = async ({ request, locals }) => {
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) {
+    auth.response.headers.set("Cache-Control", "no-store");
+    return auth.response;
   }
 
   const rows = db
@@ -36,7 +31,7 @@ export const GET: APIRoute = async ({ locals }) => {
     .innerJoin(users, eq(notifications.actorId, users.id))
     .innerJoin(recipes, eq(notifications.recipeId, recipes.id))
     .innerJoin(recipeComments, eq(notifications.commentId, recipeComments.id))
-    .where(and(eq(notifications.recipientId, locals.user.id), isNull(notifications.readAt)))
+    .where(and(eq(notifications.recipientId, auth.user.id), isNull(notifications.readAt)))
     .orderBy(desc(notifications.createdAt))
     .limit(20)
     .all();
@@ -45,17 +40,20 @@ export const GET: APIRoute = async ({ locals }) => {
     db
       .select({ count: count() })
       .from(notifications)
-      .where(and(eq(notifications.recipientId, locals.user.id), isNull(notifications.readAt)))
+      .where(and(eq(notifications.recipientId, auth.user.id), isNull(notifications.readAt)))
       .get()?.count ?? 0;
 
-  return json({
-    unread,
-    notifications: rows.map((row) => ({
-      ...row,
-      href:
-        row.recipeOwnerId === locals.user!.id
-          ? `/recipes/${row.recipeSlug}#comment-${row.commentId}`
-          : `/users/${row.recipeOwnerId}/recipes/${row.recipeSlug}#comment-${row.commentId}`,
-    })),
-  });
+  return json(
+    {
+      unread,
+      notifications: rows.map((row) => ({
+        ...row,
+        href:
+          row.recipeOwnerId === auth.user.id
+            ? `/recipes/${row.recipeSlug}#comment-${row.commentId}`
+            : `/users/${row.recipeOwnerId}/recipes/${row.recipeSlug}#comment-${row.commentId}`,
+      })),
+    },
+    { headers: NO_STORE },
+  );
 };

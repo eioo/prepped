@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { db } from "@/lib/db";
 import { users } from "@/lib/schema";
 import { eq, sql } from "drizzle-orm";
+import { json } from "@/lib/http";
 import { slugify } from "@/lib/slugify";
 import { seedUserDefaults } from "@/lib/seed";
 
@@ -20,16 +21,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   const name = typeof body?.name === "string" ? body.name.trim() : "";
 
   if (!name) {
-    return new Response(JSON.stringify({ message: "Name is required" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    return json({ message: "Name is required" }, { status: 400 });
   }
   if (name.length > 80) {
-    return new Response(JSON.stringify({ message: "Name is too long" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    return json({ message: "Name is too long" }, { status: 400 });
   }
 
   // Find user by name (case-insensitive)
@@ -68,8 +63,5 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     maxAge: 60 * 60 * 24 * 365, // 1 year
   });
 
-  return new Response(JSON.stringify({ ok: true }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+  return json({ ok: true });
 };

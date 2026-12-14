@@ -6,6 +6,7 @@ import { collections, recipeCollections, recipes } from "../../lib/schema";
 import { eq, and } from "drizzle-orm";
 import PageHeader from "../../components/PageHeader.astro";
 import { Pencil, Trash2 } from "lucide-react";
+import { recipeCardColumns, recipeHref } from "../../lib/recipe-listing";
 import { t } from "../../lib/i18n";
 
 if (!Astro.locals.user) {
@@ -23,17 +24,7 @@ if (!collection) {
 }
 
 const collectionRecipesRaw = db
-  .select({
-    id: recipes.id,
-    title: recipes.title,
-    slug: recipes.slug,
-    description: recipes.description,
-    imageUrl: recipes.imageUrl,
-    prepTime: recipes.prepTime,
-    cookTime: recipes.cookTime,
-    difficulty: recipes.difficulty,
-    createdBy: recipes.createdBy,
-  })
+  .select(recipeCardColumns)
   .from(recipeCollections)
   .innerJoin(recipes, eq(recipeCollections.recipeId, recipes.id))
   .where(eq(recipeCollections.collectionId, collection.id))
@@ -41,9 +32,7 @@ const collectionRecipesRaw = db
 
 const collectionRecipes = collectionRecipesRaw.map((r) => ({
   ...r,
-  href: r.createdBy === Astro.locals.user!.id
-    ? `/recipes/${r.slug}`
-    : `/users/${r.createdBy}/recipes/${r.slug}`,
+  href: recipeHref(r, Astro.locals.user!.id),
 }));
 ---
 

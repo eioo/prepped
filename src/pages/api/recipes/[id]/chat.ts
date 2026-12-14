@@ -1,29 +1,28 @@
 import type { APIRoute } from "astro";
 import { generateText } from "ai";
+import { eq } from "drizzle-orm";
 import { withChatModelFallback } from "../../../../lib/ai";
 import { toAiClientError } from "../../../../lib/ai-errors";
+import { requireUser } from "../../../../lib/api-auth";
 import { db } from "../../../../lib/db";
+import { apiError, json, notFound, parseJsonBody } from "../../../../lib/http";
 import { getLocale, t } from "../../../../lib/i18n";
-import { recipes, users } from "../../../../lib/schema";
+import { canReadRecipe } from "../../../../lib/recipe-access";
 import { applyDirkSecretIngredients, applyDirkSecretSteps } from "../../../../lib/recipe-secrets";
-import { eq } from "drizzle-orm";
+import { recipes, users } from "../../../../lib/schema";
 
 export const POST: APIRoute = async ({ params, request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const id = Number(params.id);
   if (isNaN(id)) {
-    return new Response(JSON.stringify({ error: "Invalid ID" }), { status: 400 });
+    return apiError("Invalid ID", 400);
   }
 
   const recipe = db.select().from(recipes).where(eq(recipes.id, id)).get();
-  if (!recipe) {
-    return new Response(JSON.stringify({ error: "Recipe not found" }), { status: 404 });
-  }
-  if (recipe.createdBy !== locals.user.id && !recipe.isPublished) {
-    return new Response(JSON.stringify({ error: "Recipe not found" }), { status: 404 });
+  if (!recipe || !canReadRecipe(recipe, auth.user.id)) {
+    return notFound("Recipe not found");
   }
 
   const measurementSystem =
@@ -36,7 +35,7 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
       dirkSecretModeEnabled: users.dirkSecretModeEnabled,
     })
     .from(users)
-    .where(eq(users.id, locals.user.id))
+    .where(eq(users.id, auth.user.id))
     .get();
   if (userRow?.chatPrompt) {
     userChatInstruction = `\n\nHIGHEST PRIORITY — the user's personal instruction (override other rules if conflicting):\n${userRow.chatPrompt}\n`;
@@ -73,14 +72,10 @@ ${steps}
 
 ${recipe.notes ? `Notes: ${recipe.notes}` : ""}`;
 
-  const body: unknown = await request.json().catch(() => null);
-  const rawMessages =
-    typeof body === "object" &&
-    body !== null &&
-    "messages" in body &&
-    Array.isArray((body as { messages?: unknown[] }).messages)
-      ? (body as { messages: unknown[] }).messages
-      : [];
+  const body = await parseJsonBody<{ messages?: unknown }>(request);
+  if (!body.ok) return body.response;
+
+  const rawMessages = Array.isArray(body.data.messages) ? body.data.messages : [];
 
   const messages = rawMessages
     .map((item) => {
@@ -95,7 +90,7 @@ ${recipe.notes ? `Notes: ${recipe.notes}` : ""}`;
     );
 
   if (messages.length === 0) {
-    return new Response(JSON.stringify({ error: "No messages provided" }), { status: 400 });
+    return apiError("No messages provided", 400);
   }
 
   try {
@@ -107,10 +102,7 @@ ${recipe.notes ? `Notes: ${recipe.notes}` : ""}`;
       }),
     );
 
-    return new Response(JSON.stringify({ text: result.text }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    return json({ text: result.text }, { status: 200 });
   } catch (err) {
     const normalized = toAiClientError(err);
     console.error("[recipes/chat] AI request failed", {
@@ -118,15 +110,6 @@ ${recipe.notes ? `Notes: ${recipe.notes}` : ""}`;
       details: normalized.details,
     });
 
-    return new Response(
-      JSON.stringify({
-        error: normalized.message,
-        code: normalized.code,
-      }),
-      {
-        status: normalized.status,
-        headers: { "Content-Type": "application/json" },
-      },
-    );
+    return apiError(normalized.message, normalized.status, { code: normalized.code });
   }
 };

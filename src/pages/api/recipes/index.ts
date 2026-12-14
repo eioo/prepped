@@ -1,27 +1,18 @@
 import type { APIRoute } from "astro";
+import { requireUser } from "../../../lib/api-auth";
+import { json, parseBody } from "../../../lib/http";
+import { createRecipeForUser, normalizeRecipeCreateInput } from "../../../lib/recipe-create";
 import { recipeSchema } from "../../../lib/validation";
-import { createRecipeForUser } from "../../../lib/recipe-create";
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
-  const body = await request.json();
-  const result = recipeSchema.safeParse(body);
-  if (!result.success) {
-    return new Response(
-      JSON.stringify({ error: result.error.flatten(), issues: result.error.issues }),
-      {
-        status: 400,
-      },
-    );
-  }
+  const body = await parseBody(request, recipeSchema);
+  if (!body.ok) return body.response;
 
-  const recipe = createRecipeForUser(result.data, locals.user.id);
+  const data = await normalizeRecipeCreateInput(body.data, auth.user.id);
+  const recipe = createRecipeForUser(data, auth.user.id);
 
-  return new Response(JSON.stringify(recipe), {
-    status: 201,
-    headers: { "Content-Type": "application/json" },
-  });
+  return json(recipe, { status: 201 });
 };

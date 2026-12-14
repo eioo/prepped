@@ -4,6 +4,7 @@ import RecipeSearch from "../../islands/RecipeSearch";
 import { db } from "../../lib/db";
 import { recipes, recipeCollections, collections, users } from "../../lib/schema";
 import { desc, eq, and, ne, inArray } from "drizzle-orm";
+import { recipeCardColumns } from "../../lib/recipe-listing";
 import { t } from "../../lib/i18n";
 
 if (!Astro.locals.user) {
@@ -23,15 +24,7 @@ const ownRecipes = db
 // Saved recipes: other users' recipes that are in my collections
 const savedRecipes = db
   .selectDistinct({
-    id: recipes.id,
-    title: recipes.title,
-    slug: recipes.slug,
-    description: recipes.description,
-    imageUrl: recipes.imageUrl,
-    prepTime: recipes.prepTime,
-    cookTime: recipes.cookTime,
-    difficulty: recipes.difficulty,
-    createdBy: recipes.createdBy,
+    ...recipeCardColumns,
     createdByName: users.name,
   })
   .from(recipes)
@@ -80,15 +73,7 @@ const ownRecipeOriginals = new Set(
 );
 const communityRecipes = db
   .select({
-    id: recipes.id,
-    title: recipes.title,
-    slug: recipes.slug,
-    description: recipes.description,
-    imageUrl: recipes.imageUrl,
-    prepTime: recipes.prepTime,
-    cookTime: recipes.cookTime,
-    difficulty: recipes.difficulty,
-    createdBy: recipes.createdBy,
+    ...recipeCardColumns,
     authorName: users.name,
   })
   .from(recipes)

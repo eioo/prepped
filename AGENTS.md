@@ -11,7 +11,7 @@ bun run build        # Production build
 bun run preview      # Preview production build
 bun run db:push      # Sync schema changes to SQLite (no migrations)
 bun test             # Run the test suite
-bun run check        # Type-check and verify client boundaries
+bun run check        # Type-check (astro check)
 bun run lint         # Oxlint for code, ESLint for .astro templates
 bun run fmt:check    # Oxfmt check for non-Astro files
 ```

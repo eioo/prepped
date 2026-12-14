@@ -69,24 +69,24 @@ The readiness endpoint is available at `/ready`.
 
 ## Environment Variables
 
-| Variable | Required | Description |
-|---|---|---|
-| `BETTER_AUTH_SECRET` | Yes | Session secret. Generate with `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | Yes | Public URL (e.g., `https://prepped.example.com`) |
-| `UNSPLASH_ACCESS_KEY` | No | Unsplash Access Key for recipe cover photo search ([create an app here](https://unsplash.com/documentation)) |
-| `OPENROUTER_API_KEY` | Yes | OpenRouter API key for AI features ([get one here](https://openrouter.ai/keys)) |
-| `OPENROUTER_PRIMARY_MODEL` | No | Primary OpenRouter model (default: `openai/gpt-5.6-luna`) |
-| `OPENROUTER_FALLBACK_MODEL` | No | Backup OpenRouter model (default: `openai/gpt-5.6-luna`) |
-| `OPENROUTER_FALLBACK_MODELS` | No | Comma-separated fallback chain (overrides `OPENROUTER_FALLBACK_MODEL`) |
-| `OPENROUTER_BASE_URL` | No | OpenRouter API base URL (default: `https://openrouter.ai/api/v1`) |
-| `OPENROUTER_APP_NAME` | No | App name sent in OpenRouter request headers (default: `Prepped`) |
-| `CLOUDFLARE_API_TOKEN` | No | Cloudflare API token with `Browser Rendering - Edit` permission for fallback when direct import is blocked |
-| `CLOUDFLARE_ACCOUNT_ID` | No | Cloudflare account id used for Browser Run quick actions |
-| `CLOUDFLARE_BROWSER_RUN_MIN_INTERVAL_MS` | No | Minimum delay between Browser Run quick actions in milliseconds (default: `10000` for free-tier limits) |
-| `INVITE_CODE` | No | If set, new users must enter this code to register |
-| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | No | Single sign-on through an OpenID Connect provider. Set all three or none. See below |
-| `MEASUREMENT_SYSTEM` | No | `metric` (default) or `imperial` |
-| `PUBLIC_UI_LOCALE` | No | Default UI language for logged-out users and new accounts: `en` (default), `nl`, or `fi`. Signed-in users can override it in their profile |
+| Variable                                              | Required | Description                                                                                                                                |
+| ----------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BETTER_AUTH_SECRET`                                  | Yes      | Session secret. Generate with `openssl rand -base64 32`                                                                                    |
+| `BETTER_AUTH_URL`                                     | Yes      | Public URL (e.g., `https://prepped.example.com`)                                                                                           |
+| `UNSPLASH_ACCESS_KEY`                                 | No       | Unsplash Access Key for recipe cover photo search ([create an app here](https://unsplash.com/documentation))                               |
+| `OPENROUTER_API_KEY`                                  | Yes      | OpenRouter API key for AI features ([get one here](https://openrouter.ai/keys))                                                            |
+| `OPENROUTER_PRIMARY_MODEL`                            | No       | Primary OpenRouter model (default: `openai/gpt-5.6-luna`)                                                                                  |
+| `OPENROUTER_FALLBACK_MODEL`                           | No       | Backup OpenRouter model (default: `openai/gpt-5.6-luna`)                                                                                   |
+| `OPENROUTER_FALLBACK_MODELS`                          | No       | Comma-separated fallback chain (overrides `OPENROUTER_FALLBACK_MODEL`)                                                                     |
+| `OPENROUTER_BASE_URL`                                 | No       | OpenRouter API base URL (default: `https://openrouter.ai/api/v1`)                                                                          |
+| `OPENROUTER_APP_NAME`                                 | No       | App name sent in OpenRouter request headers (default: `Prepped`)                                                                           |
+| `CLOUDFLARE_API_TOKEN`                                | No       | Cloudflare API token with `Browser Rendering - Edit` permission for fallback when direct import is blocked                                 |
+| `CLOUDFLARE_ACCOUNT_ID`                               | No       | Cloudflare account id used for Browser Run quick actions                                                                                   |
+| `CLOUDFLARE_BROWSER_RUN_MIN_INTERVAL_MS`              | No       | Minimum delay between Browser Run quick actions in milliseconds (default: `10000` for free-tier limits)                                    |
+| `INVITE_CODE`                                         | No       | If set, new users must enter this code to register                                                                                         |
+| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | No       | Single sign-on through an OpenID Connect provider. Set all three or none. See below                                                        |
+| `MEASUREMENT_SYSTEM`                                  | No       | `metric` (default) or `imperial`                                                                                                           |
+| `PUBLIC_UI_LOCALE`                                    | No       | Default UI language for logged-out users and new accounts: `en` (default), `nl`, or `fi`. Signed-in users can override it in their profile |
 
 ## Single Sign-On
 
@@ -116,6 +116,7 @@ Current endpoint:
 ## Data
 
 All data lives in the `data/` directory (or Docker-managed mount):
+
 - `data/prepped.db` — SQLite database
 - `data/uploads/` — uploaded images
 

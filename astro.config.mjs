@@ -6,7 +6,16 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   output: "server",
-  fonts: [{ provider: fontProviders.google(), name: "Outfit", cssVariable: "--font-outfit", weights: ["100 900"], styles: ["normal"], subsets: ["latin"] }],
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: "Outfit",
+      cssVariable: "--font-outfit",
+      weights: ["100 900"],
+      styles: ["normal"],
+      subsets: ["latin"],
+    },
+  ],
   adapter: node({ mode: "standalone" }),
   integrations: [react()],
   security: { checkOrigin: false },

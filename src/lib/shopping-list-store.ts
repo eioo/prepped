@@ -1,5 +1,6 @@
 import {
   createEmptyShoppingListState,
+  normalizeServings,
   normalizeShoppingListState,
   type OrganizedCategory,
   type ShoppingListItem,
@@ -156,7 +157,7 @@ export async function addItem(recipeId: number, defaultServings: number) {
     ...state,
     items: [
       ...state.items,
-      { type: "recipe", recipeId, servings: Math.max(1, Math.round(defaultServings)) },
+      { type: "recipe", recipeId, servings: normalizeServings(defaultServings) },
     ],
   });
   scheduleSave();
@@ -179,7 +180,7 @@ export async function updateServings(recipeId: number, servings: number) {
     ...state,
     items: state.items.map((item) =>
       item.type === "recipe" && item.recipeId === recipeId
-        ? { ...item, servings: Math.max(1, Math.round(servings)) }
+        ? { ...item, servings: normalizeServings(servings) }
         : item,
     ),
   });

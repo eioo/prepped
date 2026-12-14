@@ -56,30 +56,5 @@ export function saveShoppingListStateForUser(userId: string, rawState: unknown):
 }
 
 export function clearShoppingListStateForUser(userId: string): ShoppingListState {
-  const state = createEmptyShoppingListState();
-  const now = new Date();
-
-  db.insert(shoppingLists)
-    .values({
-      userId,
-      items: state.items,
-      organized: state.organized,
-      organizedFor: state.organizedFor,
-      checked: state.checked,
-      createdAt: now,
-      updatedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: shoppingLists.userId,
-      set: {
-        items: state.items,
-        organized: state.organized,
-        organizedFor: state.organizedFor,
-        checked: state.checked,
-        updatedAt: now,
-      },
-    })
-    .run();
-
-  return state;
+  return saveShoppingListStateForUser(userId, createEmptyShoppingListState());
 }

@@ -1,19 +1,10 @@
 import type { APIRoute } from "astro";
-import { generateObject } from "ai";
 import sharp from "sharp";
-import { withChatModelFallback } from "../../../lib/ai";
 import { toAiClientError } from "../../../lib/ai-errors";
 import { requireUser } from "../../../lib/api-auth";
 import { apiError, json, parseJsonBody } from "../../../lib/http";
 import { decodeBase64Image, ensureValidImageSize, MAX_IMAGE_SIZE_BYTES } from "../../../lib/images";
-import {
-  resolveTagIds,
-  resolveCollectionIds,
-  getImportContext,
-  buildImportRules,
-  normalizeImportedIngredients,
-} from "../../../lib/import-shared";
-import { normalizeRecipeOutput, recipeOutputSchema } from "../../../lib/recipe-output";
+import { generateImportedRecipe } from "../../../lib/recipe-import";
 
 const PHOTO_MAX_FILES = 5;
 const PHOTO_MAX_REQUEST_BYTES =
@@ -76,9 +67,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return apiError(`You can upload up to ${PHOTO_MAX_FILES} photos`, 400);
   }
 
-  const ctx = getImportContext(auth.user.id);
-  const rules = buildImportRules(ctx);
-
   try {
     const base64Photos = await Promise.all(
       photoBuffers.map(async (buffer) => {
@@ -96,39 +84,24 @@ export const POST: APIRoute = async ({ request, locals }) => {
       image: `data:image/jpeg;base64,${base64}`,
     }));
 
-    const { object } = await withChatModelFallback((model) =>
-      generateObject({
-        model,
-        schema: recipeOutputSchema,
-        messages: [
-          {
-            role: "user",
-            content: [
-              ...imageContent,
-              {
-                type: "text",
-                text: `Extract a structured recipe from ${photoBuffers.length > 1 ? "these photos" : "this photo"} of a cookbook page or recipe. If there are multiple photos, combine all pages into one complete recipe.
+    const recipe = await generateImportedRecipe(auth.user.id, ({ rules, userInstruction }) => ({
+      messages: [
+        {
+          role: "user",
+          content: [
+            ...imageContent,
+            {
+              type: "text",
+              text: `Extract a structured recipe from ${photoBuffers.length > 1 ? "these photos" : "this photo"} of a cookbook page or recipe. If there are multiple photos, combine all pages into one complete recipe.
 
-${rules}${ctx.userInstruction}`,
-              },
-            ],
-          },
-        ],
-      }),
-    );
-    const recipe = normalizeRecipeOutput(object);
+${rules}${userInstruction}`,
+            },
+          ],
+        },
+      ],
+    }));
 
-    const tagIds = recipe.tags?.length ? resolveTagIds(recipe.tags) : [];
-    const collectionIds = recipe.collections?.length
-      ? resolveCollectionIds(recipe.collections, auth.user.id)
-      : [];
-
-    return json({
-      ...recipe,
-      ingredients: normalizeImportedIngredients(recipe.ingredients),
-      tagIds,
-      collectionIds,
-    });
+    return json(recipe);
   } catch (err) {
     const rawMessage = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
     if (

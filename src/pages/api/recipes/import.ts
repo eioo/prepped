@@ -1,18 +1,9 @@
 import type { APIRoute } from "astro";
-import { generateObject } from "ai";
-import { withChatModelFallback } from "../../../lib/ai";
 import { toAiClientError } from "../../../lib/ai-errors";
 import { requireUser } from "../../../lib/api-auth";
 import { apiError, json, parseJsonBody } from "../../../lib/http";
 import { downloadAndSaveImage } from "../../../lib/images";
-import {
-  buildImportRules,
-  getImportContext,
-  normalizeImportedIngredients,
-  resolveCollectionIds,
-  resolveTagIds,
-} from "../../../lib/import-shared";
-import { normalizeRecipeOutput, recipeOutputSchema } from "../../../lib/recipe-output";
+import { generateImportedRecipe } from "../../../lib/recipe-import";
 import { scrapeUrl, ScrapeError, type ScrapeMode } from "../../../lib/scraper";
 import { assertPublicHttpUrl, UnsafeUrlError } from "../../../lib/url-safety";
 
@@ -87,34 +78,19 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return apiError("Invalid URL", 400);
   }
 
-  const ctx = getImportContext(auth.user.id);
-  const rules = buildImportRules(ctx);
-
   try {
     const { title, content, imageUrl, videoUrl } = await scrapeWithMode(normalizedUrl, mode);
 
-    const { object } = await withChatModelFallback((model) =>
-      generateObject({
-        model,
-        schema: recipeOutputSchema,
-        prompt: `Extract a structured recipe from the following web page content.
+    const recipe = await generateImportedRecipe(auth.user.id, ({ rules, userInstruction }) => ({
+      prompt: `Extract a structured recipe from the following web page content.
 
 ${rules}
 
 Page title: ${title}
 
 Content:
-${content.slice(0, 10000)}${ctx.userInstruction}`,
-      }),
-    );
-    const recipe = normalizeRecipeOutput(object);
-
-    const tagIds = recipe.tags?.length ? resolveTagIds(recipe.tags) : [];
-    const collectionIds = recipe.collections?.length
-      ? resolveCollectionIds(recipe.collections, auth.user.id)
-      : [];
-
-    const normalizedIngredients = normalizeImportedIngredients(recipe.ingredients);
+${content.slice(0, 10000)}${userInstruction}`,
+    }));
 
     let localImageUrl: string | undefined;
     if (imageUrl) {
@@ -132,9 +108,6 @@ ${content.slice(0, 10000)}${ctx.userInstruction}`,
 
     return json({
       ...recipe,
-      ingredients: normalizedIngredients,
-      tagIds,
-      collectionIds,
       sourceUrl: normalizedUrl,
       imageUrl: localImageUrl,
       videoUrl: videoUrl || undefined,

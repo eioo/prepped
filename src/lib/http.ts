@@ -1,5 +1,30 @@
 export type HttpResult<T> = { ok: true; data: T } | { ok: false; response: Response };
 
+/**
+ * Run a fetch-like operation with one abort deadline. Shared by browser and
+ * server callers so timeout semantics cannot drift.
+ */
+export async function withTimeout<T>(
+  run: (signal: AbortSignal) => Promise<T>,
+  timeoutMs: number,
+): Promise<T> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await run(controller.signal);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  return withTimeout((signal) => fetch(input, { ...init, signal }), timeoutMs);
+}
+
 type BodySchema<T> = {
   safeParse: (
     value: unknown,

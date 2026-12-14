@@ -1,3 +1,4 @@
+import { withTimeout } from "../http";
 import { fetchPublicHttpUrl } from "../url-safety";
 import { ScrapeError } from "./types";
 
@@ -11,12 +12,7 @@ export function fetchWithTimeout(
   init: RequestInit,
   timeoutMs = SCRAPE_FETCH_TIMEOUT_MS,
 ) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-
-  return fetch(input, { ...init, signal: controller.signal }).finally(() => {
-    clearTimeout(timeout);
-  });
+  return withTimeout((signal) => fetch(input, { ...init, signal }), timeoutMs);
 }
 
 export function fetchPublicWithTimeout(
@@ -24,12 +20,7 @@ export function fetchPublicWithTimeout(
   init: RequestInit,
   timeoutMs = SCRAPE_FETCH_TIMEOUT_MS,
 ) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-
-  return fetchPublicHttpUrl(input, { ...init, signal: controller.signal }).finally(() => {
-    clearTimeout(timeout);
-  });
+  return withTimeout((signal) => fetchPublicHttpUrl(input, { ...init, signal }), timeoutMs);
 }
 
 export async function readResponseTextWithLimit(

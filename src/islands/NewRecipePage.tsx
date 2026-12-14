@@ -4,15 +4,17 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Camera, Loader2, PenLine } from "lucide-react";
 import RecipeForm, { type RecipeData } from "./RecipeForm";
+import {
+  fileToDataUrl,
+  normalizeImagesForUpload,
+  uploadWithJsonFallback,
+} from "@/lib/browser-image";
 import { t } from "@/lib/i18n";
 import { normalizeImageProvider } from "@/lib/image-provider";
 
 type Mode = "choose" | "manual" | "importing" | "review";
 type UrlImportMode = "direct" | "browser" | "browser-advanced";
 
-const PHOTO_UPLOAD_TIMEOUT_MS = 120_000;
-const PHOTO_MAX_EDGE = 1600;
-const PHOTO_JPEG_QUALITY = 0.82;
 const PHOTO_MAX_FILES = 5;
 
 interface Props {
@@ -54,105 +56,6 @@ function importStageLabel(stage: UrlImportMode | null) {
   if (stage === "browser") return t("import.progressBrowser");
   if (stage === "browser-advanced") return t("import.progressBrowserAdvanced");
   return t("import.importing");
-}
-
-function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.addEventListener("load", () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result);
-        return;
-      }
-      reject(new Error("Failed to read file"));
-    });
-    reader.addEventListener("error", () =>
-      reject(reader.error || new Error("Failed to read file")),
-    );
-    reader.readAsDataURL(file);
-  });
-}
-
-function fetchWithTimeout(
-  input: RequestInfo | URL,
-  init: RequestInit,
-  timeoutMs = PHOTO_UPLOAD_TIMEOUT_MS,
-) {
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
-
-  return fetch(input, { ...init, signal: controller.signal }).finally(() => {
-    window.clearTimeout(timeoutId);
-  });
-}
-
-function loadImageFromFile(file: File): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new Image();
-    img.addEventListener("load", () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve(img);
-    });
-    img.addEventListener("error", () => {
-      URL.revokeObjectURL(objectUrl);
-      reject(new Error("Could not decode image"));
-    });
-    img.src = objectUrl;
-  });
-}
-
-function canvasToJpegBlob(canvas: HTMLCanvasElement): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) {
-          reject(new Error("Could not encode image"));
-          return;
-        }
-        resolve(blob);
-      },
-      "image/jpeg",
-      PHOTO_JPEG_QUALITY,
-    );
-  });
-}
-
-function toJpgFileName(fileName: string) {
-  const dot = fileName.lastIndexOf(".");
-  if (dot === -1) return `${fileName}.jpg`;
-  return `${fileName.slice(0, dot)}.jpg`;
-}
-
-async function normalizePhotoForUpload(file: File): Promise<File> {
-  if (!file.type.startsWith("image/")) return file;
-
-  try {
-    const image = await loadImageFromFile(file);
-    const maxEdge = Math.max(image.width, image.height);
-    const scale = maxEdge > PHOTO_MAX_EDGE ? PHOTO_MAX_EDGE / maxEdge : 1;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(image.width * scale));
-    canvas.height = Math.max(1, Math.round(image.height * scale));
-    const context = canvas.getContext("2d");
-    if (!context) return file;
-
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const jpegBlob = await canvasToJpegBlob(canvas);
-
-    return new File([jpegBlob], toJpgFileName(file.name), {
-      type: "image/jpeg",
-      lastModified: file.lastModified,
-    });
-  } catch {
-    // If client-side conversion fails, fall back to original file.
-    return file;
-  }
-}
-
-async function normalizePhotosForUpload(files: File[]) {
-  return Promise.all(files.map((file) => normalizePhotoForUpload(file)));
 }
 
 export default function NewRecipePage({
@@ -269,26 +172,15 @@ export default function NewRecipePage({
     setUrlImportStage(null);
 
     try {
-      const uploadFiles = await normalizePhotosForUpload(files);
+      const uploadFiles = await normalizeImagesForUpload(files);
       const formData = new FormData();
       for (const file of uploadFiles) {
         formData.append("photo", file);
       }
 
-      let res = await fetchWithTimeout("/api/recipes/import-photo", {
-        method: "POST",
-        body: formData,
-      });
-
-      // Some deployment WAF/proxies block multipart uploads with 403; retry as JSON.
-      if (res.status === 403) {
-        const photos = await Promise.all(uploadFiles.map(fileToDataUrl));
-        res = await fetchWithTimeout("/api/recipes/import-photo", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ photos }),
-        });
-      }
+      const res = await uploadWithJsonFallback("/api/recipes/import-photo", formData, async () => ({
+        photos: await Promise.all(uploadFiles.map(fileToDataUrl)),
+      }));
 
       if (!res.ok) {
         setError((await readError(res, t("import.errorImport"))).message);

@@ -1,3 +1,5 @@
+import { withTimeout } from "./http";
+
 export const UNSPLASH_API_BASE_URL = "https://api.unsplash.com";
 const UNSPLASH_REFERRAL_SOURCE = "prepped";
 const UNSPLASH_TIMEOUT_MS = 15_000;
@@ -62,20 +64,17 @@ export async function fetchUnsplash(
   init: RequestInit = {},
   timeoutMs = UNSPLASH_TIMEOUT_MS,
 ) {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    return await fetch(input, {
-      ...init,
-      signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-        "Accept-Version": "v1",
-        ...init.headers,
-      },
-    });
-  } finally {
-    clearTimeout(timeoutId);
-  }
+  return withTimeout(
+    (signal) =>
+      fetch(input, {
+        ...init,
+        signal,
+        headers: {
+          Accept: "application/json",
+          "Accept-Version": "v1",
+          ...init.headers,
+        },
+      }),
+    timeoutMs,
+  );
 }

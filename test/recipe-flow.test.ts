@@ -1,15 +1,21 @@
 import { expect, test } from "bun:test";
-import { validateRecipeFlow, type FlowRecipe, type RecipeFlow } from "../src/lib/recipe-flow";
+import {
+  flowCacheOutcome,
+  validateRecipeFlow,
+  type FlowRecipe,
+  type RecipeFlow,
+} from "../src/lib/recipe-flow";
 import { recipeFlowFingerprint } from "../src/lib/recipe-flow-fingerprint";
 import { generateRecipeFlow, RecipeFlowGenerationError } from "../src/lib/recipe-flow-generator";
 import { isRecipeFlowPending, runRecipeFlowJob } from "../src/lib/recipe-flow-jobs";
-import { canReadFlow, isFlowSameOrigin } from "../src/lib/recipe-flow-access";
+import { isSameOrigin } from "../src/lib/origin";
+import { canReadRecipe } from "../src/lib/recipe-access";
 
 test("private recipe flows stay with their owner; published flows can be read", () => {
-  expect(canReadFlow({ createdBy: "owner", isPublished: false })).toBe(false);
-  expect(canReadFlow({ createdBy: "owner", isPublished: false }, "other")).toBe(false);
-  expect(canReadFlow({ createdBy: "owner", isPublished: false }, "owner")).toBe(true);
-  expect(canReadFlow({ createdBy: "owner", isPublished: true })).toBe(true);
+  expect(canReadRecipe({ createdBy: "owner", isPublished: false })).toBe(false);
+  expect(canReadRecipe({ createdBy: "owner", isPublished: false }, "other")).toBe(false);
+  expect(canReadRecipe({ createdBy: "owner", isPublished: false }, "owner")).toBe(true);
+  expect(canReadRecipe({ createdBy: "owner", isPublished: true })).toBe(true);
 });
 
 test("same-origin generation works behind HTTPS proxies and rejects cross-site calls", () => {
@@ -20,17 +26,28 @@ test("same-origin generation works behind HTTPS proxies and rejects cross-site c
       "sec-fetch-site": "same-origin",
     },
   });
-  expect(isFlowSameOrigin(proxied)).toBe(true);
+  expect(isSameOrigin(proxied)).toBe(true);
   expect(
-    isFlowSameOrigin(
+    isSameOrigin(
       new Request(proxied, {
         headers: { origin: "https://other.example", "x-forwarded-proto": "https" },
       }),
     ),
   ).toBe(false);
-  expect(
-    isFlowSameOrigin(new Request(proxied, { headers: { "sec-fetch-site": "cross-site" } })),
-  ).toBe(false);
+  expect(isSameOrigin(new Request(proxied, { headers: { "sec-fetch-site": "cross-site" } }))).toBe(
+    false,
+  );
+});
+
+test("cache treats a verified flow as ready and a failed flow as cooling down", () => {
+  const now = Date.parse("2026-01-01T12:00:00Z");
+  expect(flowCacheOutcome(null, now)).toBe("missing");
+  expect(flowCacheOutcome({ flow: null, retryAfter: null }, now)).toBe("missing");
+  expect(flowCacheOutcome({ flow: flow, retryAfter: null }, now)).toBe("ready");
+  expect(flowCacheOutcome({ flow: null, retryAfter: new Date(now + 60_000) }, now)).toBe(
+    "cooling-down",
+  );
+  expect(flowCacheOutcome({ flow: null, retryAfter: new Date(now - 60_000) }, now)).toBe("retry");
 });
 
 const recipe: FlowRecipe = {

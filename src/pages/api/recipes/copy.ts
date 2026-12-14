@@ -5,7 +5,7 @@ import { db } from "../../../lib/db";
 import { json, notFound, parseBody } from "../../../lib/http";
 import { canReadRecipe } from "../../../lib/recipe-access";
 import { recipes, recipeTags, recipeCollections, collections } from "../../../lib/schema";
-import { scheduleRecipeFlow } from "../../../lib/recipe-flow-service";
+import { flowViewerFor, scheduleRecipeFlow } from "../../../lib/recipe-flow-service";
 import { uniqueRecipeSlug } from "../../../lib/recipe-store";
 import { copyRecipeSchema } from "../../../lib/validation";
 
@@ -105,6 +105,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return created;
   });
 
-  scheduleRecipeFlow(copy.id);
+  scheduleRecipeFlow(copy.id, flowViewerFor(user.id));
   return json({ slug: copy.slug }, { status: 201 });
 };

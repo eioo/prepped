@@ -2,6 +2,7 @@
 import Layout from "../../../../layouts/Layout.astro";
 import RecipeDetailBody from "../../../../components/RecipeDetailBody.astro";
 import { loadRecipeDetail } from "../../../../lib/recipe-detail";
+import { flowViewerFor, scheduleRecipeFlow } from "../../../../lib/recipe-flow-service";
 import { db } from "../../../../lib/db";
 import { eq } from "drizzle-orm";
 import { users } from "../../../../lib/schema";
@@ -31,6 +32,8 @@ if (isOwnProfileView) {
 if (!detail.recipe.isPublished) {
   return Astro.redirect(`/users/${userId}`);
 }
+
+scheduleRecipeFlow(detail.recipe.id, flowViewerFor(currentUser?.id ?? null));
 
 const { recipe } = detail;
 ---

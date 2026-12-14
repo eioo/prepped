@@ -10,7 +10,7 @@ import {
   resolveCollectionIds,
   resolveTagIds,
 } from "./import-shared";
-import { scheduleRecipeFlow } from "./recipe-flow-service";
+import { flowViewerFor, scheduleRecipeFlow } from "./recipe-flow-service";
 import { recipeContentValues, uniqueRecipeSlug } from "./recipe-store";
 import { recipeCollections, recipes, recipeTags, type Ingredient, type Step } from "./schema";
 import { type ApiRecipeCreateInput, recipeSchema, type RecipeInput } from "./validation";
@@ -215,6 +215,6 @@ export function createRecipeForUser(data: RecipeInput, userId: string) {
 
     return recipe;
   });
-  scheduleRecipeFlow(saved.id);
+  scheduleRecipeFlow(saved.id, flowViewerFor(userId));
   return saved;
 }

@@ -6,7 +6,7 @@ import { apiError, json, notFound, parseBody } from "../../../lib/http";
 import { canModifyRecipe } from "../../../lib/recipe-access";
 import { recipeContentValues, uniqueRecipeSlug } from "../../../lib/recipe-store";
 import { recipeTags, recipeCollections, recipes } from "../../../lib/schema";
-import { scheduleRecipeFlow } from "../../../lib/recipe-flow-service";
+import { flowViewerFor, scheduleRecipeFlow } from "../../../lib/recipe-flow-service";
 import { recipeSchema } from "../../../lib/validation";
 
 export const PUT: APIRoute = async ({ params, request, locals }) => {
@@ -65,7 +65,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
     return updatedRecipe;
   });
 
-  scheduleRecipeFlow(updated.id);
+  scheduleRecipeFlow(updated.id, flowViewerFor(auth.user.id));
   return json(updated);
 };
 

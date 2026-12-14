@@ -1,0 +1,112 @@
+---
+import { Copy, Printer, Share } from "lucide-react";
+import { t } from "../lib/i18n";
+
+interface Props {
+  plainText: string;
+}
+
+const { plainText } = Astro.props;
+---
+
+<button
+  id="share-recipe"
+  class="sm:hidden inline-flex items-center justify-center h-10 w-10 rounded-full border border-border hover:bg-secondary"
+  aria-label={t("recipe.share")}
+>
+  <Share className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+</button>
+<button
+  class="inline-flex items-center justify-center h-10 w-10 rounded-full border border-border hover:bg-secondary"
+  aria-label={t("recipe.print")}
+  onclick="window.print()"
+>
+  <Printer className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+</button>
+<button
+  id="copy-recipe-text"
+  class="inline-flex items-center justify-center h-10 w-10 rounded-full border border-border hover:bg-secondary"
+  aria-label={t("recipe.copyText")}
+  title={t("recipe.copyText")}
+  data-copy-label={t("recipe.copyText")}
+  data-copied-label={t("recipe.textCopied")}
+  data-copy-text={plainText}
+  type="button"
+>
+  <Copy className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+</button>
+<span id="copy-recipe-feedback" class="hidden text-xs font-medium" aria-live="polite">
+  {t("recipe.textCopied")}
+</span>
+
+<script>
+  async function copyText(text: string) {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+
+    const copied = document.execCommand("copy");
+    document.body.removeChild(textarea);
+
+    if (!copied) {
+      throw new Error("Copy failed");
+    }
+  }
+
+  function showCopiedState(button: HTMLButtonElement) {
+    const defaultLabel = button.dataset.copyLabel || button.getAttribute("aria-label") || "Copy";
+    const copiedLabel = button.dataset.copiedLabel || defaultLabel;
+    const feedback = document.getElementById("copy-recipe-feedback");
+
+    button.classList.add("text-primary", "border-primary/50");
+    button.setAttribute("aria-label", copiedLabel);
+    button.setAttribute("title", copiedLabel);
+    feedback?.classList.remove("hidden");
+
+    window.setTimeout(() => {
+      button.classList.remove("text-primary", "border-primary/50");
+      button.setAttribute("aria-label", defaultLabel);
+      button.setAttribute("title", defaultLabel);
+      feedback?.classList.add("hidden");
+    }, 1500);
+  }
+
+  document.getElementById("share-recipe")?.addEventListener("click", async () => {
+    const url = window.location.href;
+    const title = document.title;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+      } else {
+        await copyText(url);
+        const button = document.getElementById("share-recipe");
+        if (button) {
+          button.classList.add("text-primary", "border-primary/50");
+          window.setTimeout(() => button.classList.remove("text-primary", "border-primary/50"), 1500);
+        }
+      }
+    } catch {
+      // Sharing cancelled or unavailable.
+    }
+  });
+
+  document.getElementById("copy-recipe-text")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    try {
+      await copyText(button.dataset.copyText || "");
+      showCopiedState(button);
+    } catch {
+      // Clipboard unavailable.
+    }
+  });
+</script>

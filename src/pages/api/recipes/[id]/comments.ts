@@ -1,25 +1,21 @@
 import type { APIRoute } from "astro";
 import { and, desc, eq } from "drizzle-orm";
+import { requireUser } from "../../../../lib/api-auth";
 import { db } from "../../../../lib/db";
+import { apiError, json, notFound, parseBody } from "../../../../lib/http";
+import { canReadRecipe, isRecipeOwner } from "../../../../lib/recipe-access";
 import { notifications, recipeComments, recipes, users } from "../../../../lib/schema";
 import { recipeCommentSchema } from "../../../../lib/validation";
-
-function json(data: unknown, init?: ResponseInit) {
-  return new Response(JSON.stringify(data), {
-    ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
-  });
-}
 
 export const GET: APIRoute = async ({ params }) => {
   const recipeId = Number(params.id);
   if (!Number.isInteger(recipeId) || recipeId <= 0) {
-    return json({ error: "Invalid recipe id" }, { status: 400 });
+    return apiError("Invalid recipe id", 400);
   }
 
   const recipe = db.select().from(recipes).where(eq(recipes.id, recipeId)).get();
-  if (!recipe || !recipe.isPublished) {
-    return json({ error: "Recipe not found" }, { status: 404 });
+  if (!recipe || !canReadRecipe(recipe)) {
+    return notFound("Recipe not found");
   }
 
   const comments = db
@@ -41,43 +37,39 @@ export const GET: APIRoute = async ({ params }) => {
 };
 
 export const POST: APIRoute = async ({ params, request, locals }) => {
-  if (!locals.user) {
-    return json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const recipeId = Number(params.id);
   if (!Number.isInteger(recipeId) || recipeId <= 0) {
-    return json({ error: "Invalid recipe id" }, { status: 400 });
+    return apiError("Invalid recipe id", 400);
   }
 
   const recipe = db.select().from(recipes).where(eq(recipes.id, recipeId)).get();
-  if (!recipe || (recipe.createdBy !== locals.user.id && !recipe.isPublished)) {
-    return json({ error: "Recipe not found" }, { status: 404 });
+  if (!recipe || !canReadRecipe(recipe, auth.user.id)) {
+    return notFound("Recipe not found");
   }
 
-  const body = await request.json();
-  const result = recipeCommentSchema.safeParse(body);
-  if (!result.success) {
-    return json({ error: result.error.flatten() }, { status: 400 });
-  }
+  const body = await parseBody(request, recipeCommentSchema);
+  if (!body.ok) return body.response;
 
-  const data = result.data;
+  const data = body.data;
   const comment = db
     .insert(recipeComments)
     .values({
       recipeId,
-      authorId: locals.user.id,
+      authorId: auth.user.id,
       body: data.body || null,
       reaction: data.reaction || null,
     })
     .returning()
     .get();
 
-  if (recipe.createdBy !== locals.user.id) {
+  if (!isRecipeOwner(recipe, auth.user.id)) {
     db.insert(notifications)
       .values({
         recipientId: recipe.createdBy,
-        actorId: locals.user.id,
+        actorId: auth.user.id,
         recipeId,
         commentId: comment.id,
         type: "recipe_comment",

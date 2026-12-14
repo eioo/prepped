@@ -1,10 +1,11 @@
 import type { APIRoute } from "astro";
 import { generateObject } from "ai";
-import { withChatModelFallback } from "../../../lib/ai";
 import sharp from "sharp";
-import { decodeBase64Image, ensureValidImageSize, MAX_IMAGE_SIZE_BYTES } from "../../../lib/images";
+import { withChatModelFallback } from "../../../lib/ai";
 import { toAiClientError } from "../../../lib/ai-errors";
-import { normalizeRecipeOutput, recipeOutputSchema } from "../../../lib/recipe-output";
+import { requireUser } from "../../../lib/api-auth";
+import { apiError, json, parseJsonBody } from "../../../lib/http";
+import { decodeBase64Image, ensureValidImageSize, MAX_IMAGE_SIZE_BYTES } from "../../../lib/images";
 import {
   resolveTagIds,
   resolveCollectionIds,
@@ -12,33 +13,32 @@ import {
   buildImportRules,
   normalizeImportedIngredients,
 } from "../../../lib/import-shared";
+import { normalizeRecipeOutput, recipeOutputSchema } from "../../../lib/recipe-output";
 
 const PHOTO_MAX_FILES = 5;
 const PHOTO_MAX_REQUEST_BYTES =
   Math.ceil((PHOTO_MAX_FILES * MAX_IMAGE_SIZE_BYTES * 4) / 3) + 1_000_000;
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const contentLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(contentLength) && contentLength > PHOTO_MAX_REQUEST_BYTES) {
-    return new Response(JSON.stringify({ error: "Photo upload is too large" }), { status: 413 });
+    return apiError("Photo upload is too large", 413);
   }
 
   const contentType = request.headers.get("content-type") || "";
   const photoBuffers: Buffer[] = [];
 
   if (contentType.includes("application/json")) {
-    const body = (await request.json().catch(() => null)) as { photos?: unknown } | null;
-    const photos = Array.isArray(body?.photos) ? body.photos : [];
+    const body = await parseJsonBody<{ photos?: unknown }>(request);
+    if (!body.ok) return body.response;
+
+    const photos = Array.isArray(body.data.photos) ? body.data.photos : [];
 
     if (photos.length > PHOTO_MAX_FILES) {
-      return new Response(
-        JSON.stringify({ error: `You can upload up to ${PHOTO_MAX_FILES} photos` }),
-        { status: 400 },
-      );
+      return apiError(`You can upload up to ${PHOTO_MAX_FILES} photos`, 400);
     }
 
     for (const photo of photos) {
@@ -49,7 +49,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         photoBuffers.push(decodeBase64Image(base64Payload));
       } catch (error) {
         const message = error instanceof Error ? error.message : "Invalid image";
-        return new Response(JSON.stringify({ error: message }), { status: 413 });
+        return apiError(message, 413);
       }
     }
   } else {
@@ -62,26 +62,21 @@ export const POST: APIRoute = async ({ request, locals }) => {
         ensureValidImageSize(photo.size);
       } catch (error) {
         const message = error instanceof Error ? error.message : "Photo upload is too large";
-        return new Response(JSON.stringify({ error: message }), { status: 413 });
+        return apiError(message, 413);
       }
       photoBuffers.push(Buffer.from(await photo.arrayBuffer()));
     }
   }
 
   if (photoBuffers.length === 0) {
-    return new Response(JSON.stringify({ error: "At least one photo is required" }), {
-      status: 400,
-    });
+    return apiError("At least one photo is required", 400);
   }
 
   if (photoBuffers.length > PHOTO_MAX_FILES) {
-    return new Response(
-      JSON.stringify({ error: `You can upload up to ${PHOTO_MAX_FILES} photos` }),
-      { status: 400 },
-    );
+    return apiError(`You can upload up to ${PHOTO_MAX_FILES} photos`, 400);
   }
 
-  const ctx = getImportContext(locals.user.id);
+  const ctx = getImportContext(auth.user.id);
   const rules = buildImportRules(ctx);
 
   try {
@@ -125,18 +120,15 @@ ${rules}${ctx.userInstruction}`,
 
     const tagIds = recipe.tags?.length ? resolveTagIds(recipe.tags) : [];
     const collectionIds = recipe.collections?.length
-      ? resolveCollectionIds(recipe.collections, locals.user.id)
+      ? resolveCollectionIds(recipe.collections, auth.user.id)
       : [];
 
-    return new Response(
-      JSON.stringify({
-        ...recipe,
-        ingredients: normalizeImportedIngredients(recipe.ingredients),
-        tagIds,
-        collectionIds,
-      }),
-      { headers: { "Content-Type": "application/json" } },
-    );
+    return json({
+      ...recipe,
+      ingredients: normalizeImportedIngredients(recipe.ingredients),
+      tagIds,
+      collectionIds,
+    });
   } catch (err) {
     const rawMessage = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
     if (
@@ -144,15 +136,7 @@ ${rules}${ctx.userInstruction}`,
       rawMessage.includes("heif") ||
       rawMessage.includes("heic")
     ) {
-      return new Response(
-        JSON.stringify({
-          error: "Could not process this image format. Please use JPG, PNG, or WebP.",
-        }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        },
-      );
+      return apiError("Could not process this image format. Please use JPG, PNG, or WebP.", 400);
     }
 
     const normalized = toAiClientError(err);
@@ -161,9 +145,6 @@ ${rules}${ctx.userInstruction}`,
       details: normalized.details,
     });
 
-    return new Response(JSON.stringify({ error: normalized.message, code: normalized.code }), {
-      status: normalized.status,
-      headers: { "Content-Type": "application/json" },
-    });
+    return apiError(normalized.message, normalized.status, { code: normalized.code });
   }
 };

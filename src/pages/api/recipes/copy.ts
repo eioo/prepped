@@ -1,32 +1,28 @@
 import type { APIRoute } from "astro";
+import { and, asc, eq, inArray } from "drizzle-orm";
+import { requireUser } from "../../../lib/api-auth";
 import { db } from "../../../lib/db";
+import { json, notFound, parseBody } from "../../../lib/http";
+import { canReadRecipe } from "../../../lib/recipe-access";
 import { recipes, recipeTags, recipeCollections, collections } from "../../../lib/schema";
-import { copyRecipeSchema } from "../../../lib/validation";
-import { slugify } from "../../../lib/slugify";
-import { eq, and, asc, inArray } from "drizzle-orm";
 import { scheduleRecipeFlow } from "../../../lib/recipe-flow-service";
+import { slugify } from "../../../lib/slugify";
+import { copyRecipeSchema } from "../../../lib/validation";
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
-  const user = locals.user;
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
+  const user = auth.user;
 
-  const body = await request.json();
-  const result = copyRecipeSchema.safeParse(body);
-  if (!result.success) {
-    return new Response(JSON.stringify({ error: result.error.flatten() }), { status: 400 });
-  }
+  const body = await parseBody(request, copyRecipeSchema);
+  if (!body.ok) return body.response;
 
-  const { recipeId, collectionIds } = result.data;
+  const { recipeId, collectionIds } = body.data;
 
   // Get the source recipe
   const source = db.select().from(recipes).where(eq(recipes.id, recipeId)).get();
-  if (!source) {
-    return new Response(JSON.stringify({ error: "Recipe not found" }), { status: 404 });
-  }
-  if (source.createdBy !== user.id && !source.isPublished) {
-    return new Response(JSON.stringify({ error: "Recipe not found" }), { status: 404 });
+  if (!source || !canReadRecipe(source, user.id)) {
+    return notFound("Recipe not found");
   }
 
   // Generate slug scoped to user
@@ -118,8 +114,5 @@ export const POST: APIRoute = async ({ request, locals }) => {
   });
 
   scheduleRecipeFlow(copy.id);
-  return new Response(JSON.stringify({ slug: copy.slug }), {
-    status: 201,
-    headers: { "Content-Type": "application/json" },
-  });
+  return json({ slug: copy.slug }, { status: 201 });
 };

@@ -1,38 +1,35 @@
 import type { APIRoute } from "astro";
+import { eq } from "drizzle-orm";
+import { requireUser } from "../../../lib/api-auth";
 import { db } from "../../../lib/db";
+import { apiError, json, parseJsonBody } from "../../../lib/http";
 import { tags } from "../../../lib/schema";
 import { slugify } from "../../../lib/slugify";
-import { eq } from "drizzle-orm";
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
-  const { name } = await request.json();
+  const body = await parseJsonBody<{ name?: unknown }>(request);
+  if (!body.ok) return body.response;
+
+  const { name } = body.data;
   if (!name || typeof name !== "string") {
-    return new Response(JSON.stringify({ error: "Name required" }), { status: 400 });
+    return apiError("Name required", 400);
   }
 
   const slug = slugify(name);
   const existing = db.select().from(tags).where(eq(tags.slug, slug)).get();
   if (existing) {
-    return new Response(JSON.stringify(existing), {
-      headers: { "Content-Type": "application/json" },
-    });
+    return json(existing);
   }
 
   const tag = db.insert(tags).values({ name: name.trim(), slug }).returning().get();
 
-  return new Response(JSON.stringify(tag), {
-    status: 201,
-    headers: { "Content-Type": "application/json" },
-  });
+  return json(tag, { status: 201 });
 };
 
 export const GET: APIRoute = async () => {
   const allTags = db.select().from(tags).all();
-  return new Response(JSON.stringify(allTags), {
-    headers: { "Content-Type": "application/json" },
-  });
+  return json(allTags);
 };

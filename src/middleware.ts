@@ -14,7 +14,7 @@ const BACKCHANNEL_LOGOUT = "/api/auth/backchannel-logout";
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname, search } = context.url;
 
-  if (pathname !== BACKCHANNEL_LOGOUT && isCrossSiteForm(context.request, context.url)) {
+  if (pathname !== BACKCHANNEL_LOGOUT && isCrossSiteForm(context.request)) {
     return new Response(`Cross-site ${context.request.method} form submissions are forbidden`, {
       status: 403,
     });

@@ -1,13 +1,13 @@
 import type { APIRoute } from "astro";
 import { eq } from "drizzle-orm";
-import { createApiToken } from "../../../lib/api-auth";
+import { createApiToken, requireUser } from "../../../lib/api-auth";
 import { db } from "../../../lib/db";
+import { json } from "../../../lib/http";
 import { users } from "../../../lib/schema";
 
-export const POST: APIRoute = async ({ locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+export const POST: APIRoute = async ({ request, locals }) => {
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const createdAt = new Date();
   const apiToken = createApiToken();
@@ -20,26 +20,20 @@ export const POST: APIRoute = async ({ locals }) => {
       apiTokenLastUsedAt: null,
       updatedAt: createdAt,
     })
-    .where(eq(users.id, locals.user.id))
+    .where(eq(users.id, auth.user.id))
     .run();
 
-  return new Response(
-    JSON.stringify({
-      token: apiToken.token,
-      preview: apiToken.preview,
-      createdAt: createdAt.toISOString(),
-      lastUsedAt: null,
-    }),
-    {
-      headers: { "Content-Type": "application/json" },
-    },
-  );
+  return json({
+    token: apiToken.token,
+    preview: apiToken.preview,
+    createdAt: createdAt.toISOString(),
+    lastUsedAt: null,
+  });
 };
 
-export const DELETE: APIRoute = async ({ locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+export const DELETE: APIRoute = async ({ request, locals }) => {
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   db.update(users)
     .set({
@@ -49,10 +43,8 @@ export const DELETE: APIRoute = async ({ locals }) => {
       apiTokenLastUsedAt: null,
       updatedAt: new Date(),
     })
-    .where(eq(users.id, locals.user.id))
+    .where(eq(users.id, auth.user.id))
     .run();
 
-  return new Response(JSON.stringify({ ok: true }), {
-    headers: { "Content-Type": "application/json" },
-  });
+  return json({ ok: true });
 };

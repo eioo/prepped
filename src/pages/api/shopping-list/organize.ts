@@ -1,12 +1,14 @@
 import type { APIRoute } from "astro";
+import { eq } from "drizzle-orm";
 import { generateObject } from "ai";
 import { z } from "zod";
 import { withChatModelFallback } from "../../../lib/ai";
-import { db } from "../../../lib/db";
-import { users } from "../../../lib/schema";
-import { eq } from "drizzle-orm";
 import { toAiClientError } from "../../../lib/ai-errors";
+import { requireUser } from "../../../lib/api-auth";
+import { db } from "../../../lib/db";
+import { apiError, json, parseJsonBody } from "../../../lib/http";
 import { getLocale, t } from "../../../lib/i18n";
+import { users } from "../../../lib/schema";
 
 const organizeOutputSchema = z.object({
   categories: z.array(
@@ -38,17 +40,15 @@ const organizeInputSchema = z.object({
 });
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
-  const body = await request.json().catch(() => null);
-  const parsed = organizeInputSchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+
+  const parsed = organizeInputSchema.safeParse(body.data);
   if (!parsed.success) {
-    return new Response(JSON.stringify({ error: "Ingredients required" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    return apiError("Ingredients required", 400);
   }
   const { ingredients, checkedNames = [] } = parsed.data;
   const checkedSet: Set<string> = new Set(checkedNames);
@@ -56,7 +56,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const userRow = db
     .select({ shoppingPrompt: users.shoppingPrompt })
     .from(users)
-    .where(eq(users.id, locals.user.id))
+    .where(eq(users.id, auth.user.id))
     .get();
 
   try {
@@ -94,9 +94,7 @@ ${ingredientList}${userInstruction}`,
       }),
     );
 
-    return new Response(JSON.stringify(result), {
-      headers: { "Content-Type": "application/json" },
-    });
+    return json(result);
   } catch (err) {
     const normalized = toAiClientError(err);
     console.error("[shopping-list/organize] AI request failed", {
@@ -104,9 +102,6 @@ ${ingredientList}${userInstruction}`,
       details: normalized.details,
     });
 
-    return new Response(JSON.stringify({ error: normalized.message, code: normalized.code }), {
-      status: normalized.status,
-      headers: { "Content-Type": "application/json" },
-    });
+    return apiError(normalized.message, normalized.status, { code: normalized.code });
   }
 };

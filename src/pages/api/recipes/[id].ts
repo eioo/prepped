@@ -1,49 +1,43 @@
 import type { APIRoute } from "astro";
+import { and, eq, ne } from "drizzle-orm";
+import { requireUser } from "../../../lib/api-auth";
 import { db } from "../../../lib/db";
-import { recipes, recipeTags, recipeCollections } from "../../../lib/schema";
-import { recipeSchema } from "../../../lib/validation";
-import { slugify } from "../../../lib/slugify";
-import { eq, and, ne } from "drizzle-orm";
+import { apiError, json, notFound, parseBody } from "../../../lib/http";
+import { canModifyRecipe } from "../../../lib/recipe-access";
+import { recipeTags, recipeCollections, recipes } from "../../../lib/schema";
 import { scheduleRecipeFlow } from "../../../lib/recipe-flow-service";
+import { slugify } from "../../../lib/slugify";
+import { recipeSchema } from "../../../lib/validation";
 
 export const PUT: APIRoute = async ({ params, request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const id = Number(params.id);
   if (isNaN(id)) {
-    return new Response(JSON.stringify({ error: "Invalid ID" }), { status: 400 });
+    return apiError("Invalid ID", 400);
   }
 
   // Verify ownership
   const recipe = db.select().from(recipes).where(eq(recipes.id, id)).get();
   if (!recipe) {
-    return new Response(JSON.stringify({ error: "Recipe not found" }), { status: 404 });
+    return notFound("Recipe not found");
   }
-  if (recipe.createdBy !== locals.user.id) {
-    return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
-  }
-
-  const body = await request.json();
-  const result = recipeSchema.safeParse(body);
-  if (!result.success) {
-    return new Response(
-      JSON.stringify({ error: result.error.flatten(), issues: result.error.issues }),
-      {
-        status: 400,
-      },
-    );
+  if (!canModifyRecipe(recipe, auth.user.id)) {
+    return apiError("Forbidden", 403);
   }
 
-  const data = result.data;
+  const body = await parseBody(request, recipeSchema);
+  if (!body.ok) return body.response;
+
+  const data = body.data;
   let slug = slugify(data.title);
 
   // Ensure unique slug within this user's recipes (excluding current recipe)
   const existing = db
     .select()
     .from(recipes)
-    .where(and(eq(recipes.slug, slug), eq(recipes.createdBy, locals.user.id), ne(recipes.id, id)))
+    .where(and(eq(recipes.slug, slug), eq(recipes.createdBy, auth.user.id), ne(recipes.id, id)))
     .get();
   if (existing) {
     slug = `${slug}-${Date.now()}`;
@@ -99,19 +93,16 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
   });
 
   scheduleRecipeFlow(updated.id);
-  return new Response(JSON.stringify(updated), {
-    headers: { "Content-Type": "application/json" },
-  });
+  return json(updated);
 };
 
-export const POST: APIRoute = async ({ params, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+export const POST: APIRoute = async ({ params, request, locals }) => {
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const id = Number(params.id);
   if (isNaN(id)) {
-    return new Response(JSON.stringify({ error: "Invalid ID" }), { status: 400 });
+    return apiError("Invalid ID", 400);
   }
 
   // Verify ownership
@@ -119,8 +110,8 @@ export const POST: APIRoute = async ({ params, locals }) => {
   if (!recipe) {
     return new Response(null, { status: 204 });
   }
-  if (recipe.createdBy !== locals.user.id) {
-    return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
+  if (!canModifyRecipe(recipe, auth.user.id)) {
+    return apiError("Forbidden", 403);
   }
 
   db.delete(recipes).where(eq(recipes.id, id)).run();

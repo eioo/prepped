@@ -1,15 +1,28 @@
 import type { APIRoute } from "astro";
-import { db } from "../../lib/db";
-import { users } from "../../lib/schema";
 import { eq } from "drizzle-orm";
+import { requireUser } from "../../lib/api-auth";
+import { db } from "../../lib/db";
+import { apiError, json, parseJsonBody } from "../../lib/http";
 import { resolveLocale } from "../../lib/i18n";
+import { users } from "../../lib/schema";
+
+type ProfileBody = {
+  importPrompt?: unknown;
+  chatPrompt?: unknown;
+  shoppingPrompt?: unknown;
+  cookingSuppliesExpandedByDefault?: unknown;
+  dirkSecretModeEnabled?: unknown;
+  locale?: unknown;
+};
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
-  const body = await request.json();
+  const parsed = await parseJsonBody<ProfileBody>(request);
+  if (!parsed.ok) return parsed.response;
+
+  const body = parsed.data;
   const importPrompt =
     typeof body.importPrompt === "string" ? body.importPrompt.slice(0, 500) : null;
   const chatPrompt = typeof body.chatPrompt === "string" ? body.chatPrompt.slice(0, 500) : null;
@@ -23,7 +36,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     if (body.locale) {
       const resolved = resolveLocale(body.locale);
       if (!resolved) {
-        return new Response(JSON.stringify({ error: "Unsupported language" }), { status: 400 });
+        return apiError("Unsupported language", 400);
       }
       locale = resolved;
     } else {
@@ -40,10 +53,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
       cookingSuppliesExpandedByDefault,
       dirkSecretModeEnabled,
     })
-    .where(eq(users.id, locals.user.id))
+    .where(eq(users.id, auth.user.id))
     .run();
 
-  return new Response(JSON.stringify({ ok: true }), {
-    headers: { "Content-Type": "application/json" },
-  });
+  return json({ ok: true });
 };

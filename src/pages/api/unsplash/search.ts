@@ -1,4 +1,6 @@
 import type { APIRoute } from "astro";
+import { requireUser } from "../../../lib/api-auth";
+import { apiError, json } from "../../../lib/http";
 import {
   fetchUnsplash,
   getUnsplashAccessKey,
@@ -19,21 +21,18 @@ interface UnsplashSearchResponse {
 }
 
 export const GET: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const accessKey = getUnsplashAccessKey();
   if (!accessKey) {
-    return new Response(JSON.stringify({ error: "Unsplash is not configured yet." }), {
-      status: 503,
-    });
+    return apiError("Unsplash is not configured yet.", 503);
   }
 
   const url = new URL(request.url);
   const query = url.searchParams.get("q")?.trim() || "";
   if (!query) {
-    return new Response(JSON.stringify({ error: "Search query is required." }), { status: 400 });
+    return apiError("Search query is required.", 400);
   }
 
   const upstreamUrl = new URL(`${UNSPLASH_API_BASE_URL}/search/photos`);
@@ -61,21 +60,19 @@ export const GET: APIRoute = async ({ request, locals }) => {
           ? "Unsplash rejected the access key. Check UNSPLASH_ACCESS_KEY and restart the server."
           : upstreamMessage || "Unsplash search failed.";
 
-      return new Response(JSON.stringify({ error: message }), { status: 502 });
+      return apiError(message, 502);
     }
 
     const results =
       data && Array.isArray(data.results) ? data.results.map(toUnsplashPhotoResult) : [];
 
-    return new Response(JSON.stringify({ results }), {
-      headers: { "Content-Type": "application/json" },
-    });
+    return json({ results });
   } catch (error) {
     const message =
       error instanceof DOMException && error.name === "AbortError"
         ? "Unsplash search timed out."
         : "Unsplash search failed.";
 
-    return new Response(JSON.stringify({ error: message }), { status: 502 });
+    return apiError(message, 502);
   }
 };

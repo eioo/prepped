@@ -1,35 +1,34 @@
 import type { APIRoute } from "astro";
+import { eq } from "drizzle-orm";
+import { requireUser } from "../../../lib/api-auth";
 import { db } from "../../../lib/db";
+import { apiError, json, notFound, parseBody } from "../../../lib/http";
+import { isRecipeOwner } from "../../../lib/recipe-access";
 import { cookLogs } from "../../../lib/schema";
 import { cookLogSchema } from "../../../lib/validation";
-import { eq } from "drizzle-orm";
 
 export const PUT: APIRoute = async ({ params, request, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const id = Number(params.id);
   if (isNaN(id)) {
-    return new Response(JSON.stringify({ error: "Invalid ID" }), { status: 400 });
+    return apiError("Invalid ID", 400);
   }
 
   // Verify ownership
   const log = db.select().from(cookLogs).where(eq(cookLogs.id, id)).get();
   if (!log) {
-    return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
+    return notFound();
   }
-  if (log.createdBy !== locals.user.id) {
-    return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
-  }
-
-  const body = await request.json();
-  const result = cookLogSchema.safeParse(body);
-  if (!result.success) {
-    return new Response(JSON.stringify({ error: result.error.flatten() }), { status: 400 });
+  if (!isRecipeOwner(log, auth.user.id)) {
+    return apiError("Forbidden", 403);
   }
 
-  const data = result.data;
+  const body = await parseBody(request, cookLogSchema);
+  if (!body.ok) return body.response;
+
+  const data = body.data;
 
   const updated = db
     .update(cookLogs)
@@ -44,22 +43,19 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
     .get();
 
   if (!updated) {
-    return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
+    return notFound();
   }
 
-  return new Response(JSON.stringify(updated), {
-    headers: { "Content-Type": "application/json" },
-  });
+  return json(updated);
 };
 
-export const POST: APIRoute = async ({ params, locals }) => {
-  if (!locals.user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+export const POST: APIRoute = async ({ params, request, locals }) => {
+  const auth = await requireUser(request, locals);
+  if (!auth.ok) return auth.response;
 
   const id = Number(params.id);
   if (isNaN(id)) {
-    return new Response(JSON.stringify({ error: "Invalid ID" }), { status: 400 });
+    return apiError("Invalid ID", 400);
   }
 
   // Verify ownership
@@ -67,8 +63,8 @@ export const POST: APIRoute = async ({ params, locals }) => {
   if (!log) {
     return new Response(null, { status: 204 });
   }
-  if (log.createdBy !== locals.user.id) {
-    return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
+  if (!isRecipeOwner(log, auth.user.id)) {
+    return apiError("Forbidden", 403);
   }
 
   db.delete(cookLogs).where(eq(cookLogs.id, id)).run();

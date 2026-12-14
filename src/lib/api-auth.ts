@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { db } from "./db";
+import { unauthorized } from "./http";
 import { users } from "./schema";
 
 type AppUser = NonNullable<App.Locals["user"]>;
@@ -66,4 +67,13 @@ export async function getRequestUser(
 ): Promise<AppUser | null> {
   if (locals.user) return locals.user;
   return getUserFromApiToken(request);
+}
+
+export async function requireUser(
+  request: Request,
+  locals: App.Locals,
+): Promise<{ ok: true; user: AppUser } | { ok: false; response: Response }> {
+  const user = await getRequestUser(request, locals);
+  if (!user) return { ok: false, response: unauthorized() };
+  return { ok: true, user };
 }

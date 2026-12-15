@@ -348,6 +348,7 @@ const en = {
   "upload.uploading": "Uploading...",
   "upload.dropHint": "Drop an image here or click to browse",
   "upload.fileTypes": "JPEG, PNG, or WebP (max 10MB)",
+  "upload.pasteHint": "Or paste an image with Ctrl+V",
 
   // Theme
   "theme.toggle": "Toggle theme",

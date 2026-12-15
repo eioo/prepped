@@ -353,7 +353,7 @@ export default function RecipeForm({
       {/* Image Upload */}
       <div className="space-y-4">
         <h2 className="text-2xl font-medium tracking-tight">{t("recipe.image")}</h2>
-        <ImageUpload value={imageUrl} onChange={handleUploadedImageChange} />
+        <ImageUpload value={imageUrl} onChange={handleUploadedImageChange} pasteEnabled />
 
         <CoverSearchPanel
           imageUrl={imageUrl}

@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { X, Image as ImageIcon, Loader2 } from "lucide-react";
 import {
   fileToDataUrl,
@@ -11,6 +11,32 @@ interface Props {
   value?: string;
   onChange: (url: string) => void;
   subdir?: "recipes" | "cook-logs";
+  pasteEnabled?: boolean;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    target.isContentEditable ||
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement
+  );
+}
+
+function getPastedImageFile(event: ClipboardEvent): File | null {
+  const data = event.clipboardData;
+  if (!data) return null;
+  if (data.types.includes("text/plain") && isEditableTarget(event.target)) return null;
+  for (const item of Array.from(data.items)) {
+    if (item.kind !== "file" || !item.type.startsWith("image/")) continue;
+    const file = item.getAsFile();
+    if (file) return file;
+  }
+  for (const file of Array.from(data.files)) {
+    if (file.type.startsWith("image/")) return file;
+  }
+  return null;
 }
 
 async function readErrorMessage(response: Response) {
@@ -25,45 +51,71 @@ async function readErrorMessage(response: Response) {
   return `${t("upload.failed")} (HTTP ${response.status})`;
 }
 
-export default function ImageUpload({ value, onChange, subdir = "recipes" }: Props) {
+export default function ImageUpload({
+  value,
+  onChange,
+  subdir = "recipes",
+  pasteEnabled = false,
+}: Props) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const uploadingRef = useRef(false);
 
-  async function uploadFile(file: File) {
-    setError("");
-    setUploading(true);
+  const uploadFile = useCallback(
+    async (file: File) => {
+      if (uploadingRef.current) return;
+      uploadingRef.current = true;
+      setError("");
+      setUploading(true);
 
-    const normalizedFile = await normalizeImageForUpload(file);
-    const formData = new FormData();
-    formData.append("file", normalizedFile);
-    formData.append("subdir", subdir);
+      try {
+        const normalizedFile = await normalizeImageForUpload(file);
+        const formData = new FormData();
+        formData.append("file", normalizedFile);
+        formData.append("subdir", subdir);
 
-    try {
-      const res = await uploadWithJsonFallback("/api/images/upload", formData, async () => ({
-        image: await fileToDataUrl(normalizedFile),
-        subdir,
-        mimeType: normalizedFile.type,
-      }));
+        const res = await uploadWithJsonFallback("/api/images/upload", formData, async () => ({
+          image: await fileToDataUrl(normalizedFile),
+          subdir,
+          mimeType: normalizedFile.type,
+        }));
 
-      if (!res.ok) {
-        setError(await readErrorMessage(res));
+        if (!res.ok) {
+          setError(await readErrorMessage(res));
+          return;
+        }
+
+        const { full } = await res.json();
+        onChange(full);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          setError(`${t("upload.failed")} (timeout)`);
+        } else {
+          setError(t("upload.failed"));
+        }
+      } finally {
+        uploadingRef.current = false;
         setUploading(false);
-        return;
       }
+    },
+    [onChange, subdir],
+  );
 
-      const { full } = await res.json();
-      onChange(full);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        setError(`${t("upload.failed")} (timeout)`);
-      } else {
-        setError(t("upload.failed"));
-      }
+  useEffect(() => {
+    if (!pasteEnabled) return;
+
+    function handlePaste(event: ClipboardEvent) {
+      const file = getPastedImageFile(event);
+      if (!file) return;
+      event.preventDefault();
+      void uploadFile(file);
     }
-    setUploading(false);
-  }
+
+    document.addEventListener("paste", handlePaste);
+    return () => document.removeEventListener("paste", handlePaste);
+  }, [pasteEnabled, uploadFile]);
 
   function handleDrop(e: React.DragEvent) {
     e.preventDefault();
@@ -88,6 +140,11 @@ export default function ImageUpload({ value, onChange, subdir = "recipes" }: Pro
             alt={t("upload.preview")}
             className="rounded-[20px] max-w-xs max-h-48 object-cover"
           />
+          {uploading && (
+            <div className="absolute inset-0 flex items-center justify-center rounded-[20px] bg-background/70">
+              <Loader2 className="h-6 w-6 animate-spin" />
+            </div>
+          )}
           <button
             type="button"
             onClick={() => onChange("")}
@@ -136,6 +193,7 @@ export default function ImageUpload({ value, onChange, subdir = "recipes" }: Pro
         onChange={handleFileChange}
         className="hidden"
       />
+      {pasteEnabled && <p className="text-xs text-muted-foreground">{t("upload.pasteHint")}</p>}
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );

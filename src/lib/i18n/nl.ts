@@ -354,6 +354,7 @@ const nl = {
   "upload.uploading": "Uploaden...",
   "upload.dropHint": "Sleep een afbeelding hierheen of klik om te bladeren",
   "upload.fileTypes": "JPEG, PNG of WebP (max 10MB)",
+  "upload.pasteHint": "Of plak een afbeelding met Ctrl+V",
 
   // Theme
   "theme.toggle": "Thema wisselen",

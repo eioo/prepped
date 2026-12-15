@@ -356,6 +356,7 @@ const fi = {
   "upload.uploading": "Ladataan...",
   "upload.dropHint": "Vedä kuva tähän tai valitse tiedosto napsauttamalla",
   "upload.fileTypes": "JPEG, PNG tai WebP (enintään 10 Mt)",
+  "upload.pasteHint": "Tai liitä kuva painamalla Ctrl+V",
 
   // Theme
   "theme.toggle": "Vaihda teemaa",
